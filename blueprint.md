@@ -88,7 +88,8 @@ at the top. The tabs stay at the bottom.
 - **Adjust color:** Hue, Saturation, Lightness and Temperature. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour. **CMYK for print** swaps them for Cyan, Magenta, Yellow and Black.
 - **Codes:** HEX, RGB, HSL, CMYK and OKLCH in one table. A note says that CMYK is an estimate, because printed colours depend on the printer and the paper.
 - **Related colors:** one card for each palette of colour theory. A small wheel shows where its colours sit, with the main colour as the large dot, and one sentence says what the palette is good for.
-- The input sits above the sliders, and on phones in the header. Its circle only shows the colour. On Contrast, the circle opens a panel with the same color wheel and a Lightness slider, below the field or above it where that has more room. It reads codes and names, and suggests up to five names with their colors while typing. For a code, these are the nearest names. A pressed suggestion applies at once; typed text waits for Enter or for leaving the field. Enter takes the marked suggestion where the text itself is not a color.
+- The input sits above the sliders, and on phones in the header. Its circle only shows the colour. On Contrast, the circle opens a panel with the same color wheel and a Lightness slider, below the field or above it where that has more room. It reads codes and names, and suggests up to five names with their colors while typing. For a code, these are the nearest names. A pressed suggestion applies at once; typed text waits for Enter or for leaving the field. A field that is left empty gets the code of the current color back.
+- A press on the large code copies it, here and on Image. The copy sign shows beside it under the mouse, and always on touch screens. Enter takes the marked suggestion where the text itself is not a color.
 - The nearest name shows under the code, and opens that colour. The wording says how near it is: the name alone when exact, then "Almost exactly", "Close to" or "Nearest name:".
 - Click a code to copy it. Click a swatch to make it the main colour.
 - Phone keeps all three ramps. Tapping a swatch shows its HEX with Copy and Use actions.
@@ -215,7 +216,7 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 - The header has the logo and any field at the left, the tabs in the middle, and coffee and the menu at the right. The tabs never move between screens.
 - **Tools** holds Contrast and Image. It opens with a press or a tap, and already when a mouse is over it. A press keeps it open. On phones it opens upwards from the bar at the bottom.
 - The menu at the end of the header holds Export and "Copy link". Escape or a press elsewhere closes it.
-- "Buy me a coffee" in the header opens Ko-fi. Below 1280 px only its cup shows. It never pops up, and nothing from Ko-fi loads in the app. Every screen ends with the copyright line.
+- "Buy me a coffee" in the header is off for now: it is faded, and says "Not available yet" under the mouse, on focus and on a tap. Later it opens Ko-fi, and nothing from Ko-fi loads in the app. Below 1280 px only its cup shows. Every screen ends with the copyright line.
 - Movement only answers an action.
 - Glass turns solid when the device asks for less transparency or more contrast, and movement stops when it asks for less motion. In a Windows contrast theme, buttons and fields get real borders, and the colours being shown stay.
 - The mark is an eyedropper: in the header, the favicon (`public/favicon.svg`) and the app icon (drawn in `design/icon.svg`, exported to the PNG files in `public/`).

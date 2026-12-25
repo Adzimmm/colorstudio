@@ -2,14 +2,23 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 for (const path of ['/', '/contrast', '/image', '/library?q=coral']) {
-  test(`${path} links to Ko-fi without loading anything from there`, async ({ page }) => {
+  test(`${path} says that coffee is not available yet, and loads nothing from outside`, async ({ page }) => {
     const outside: string[] = []
     page.on('request', (request) => { if (new URL(request.url()).hostname !== 'localhost') outside.push(request.url()) })
     await page.setViewportSize({ width: 320, height: 640 })
     await page.goto(path)
-    const link = page.getByRole('link', { name: 'Buy me a coffee' })
-    await expect(link).toHaveAttribute('href', 'https://ko-fi.com/adzimmm')
-    await link.click({ trial: true })
+    const coffee = page.getByRole('button', { name: 'Buy me a coffee' })
+    // The Library waits behind the other screens with a header of its own.
+    const reason = page.getByText('Not available yet').filter({ visible: true })
+    await expect(coffee).toHaveAttribute('aria-disabled', 'true')
+    await expect(reason).toHaveCount(0)
+    await coffee.hover()
+    await expect(reason).toBeInViewport({ ratio: 1 })
+    await page.mouse.move(20, 500)
+    await expect(reason).toHaveCount(0)
+    await coffee.focus()
+    await expect(reason).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Buy me a coffee' })).toHaveCount(0)
     await expect(page.getByRole('main').getByText('© 2026 Adzim')).toBeVisible()
     expect(outside).toEqual([])
   })
@@ -21,7 +30,7 @@ for (const width of [320, 390, 640, 768, 1024, 1280]) {
     for (const path of ['/library', '/?c=dddddd']) {
       await page.goto(path)
       expect((await page.getByRole('banner').boundingBox())!.height).toBeLessThan(80)
-      expect((await page.getByRole('link', { name: 'Buy me a coffee' }).boundingBox())!.height).toBe(48)
+      expect((await page.getByRole('button', { name: 'Buy me a coffee' }).boundingBox())!.height).toBe(48)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     }
     const field = page.getByRole(width < 640 ? 'banner' : 'main').getByRole('combobox', { name: 'Color', exact: true })

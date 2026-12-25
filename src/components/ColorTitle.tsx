@@ -1,7 +1,9 @@
 import { nearestName, type Hex } from '../engine'
 import { colorUrl } from '../state/link'
-import { Link } from './Link'
+import { useCopy } from './copy'
 import { refract } from './glass'
+import { CopyIcon } from './icons'
+import { Link } from './Link'
 
 /** Says how far the nearest name is, in words. A percentage would suggest a precision that names do not have. */
 function closeness(distance: number): string {
@@ -19,8 +21,9 @@ interface Props {
   className: string
 }
 
-/** A colour's code in large letters, with its nearest name below. */
+/** A colour's code in large letters, which a press copies, with its nearest name below. */
 export function ColorTitle({ hex, heading: Heading, linked = true, className }: Props) {
+  const copy = useCopy()
   const { color, distance } = nearestName(hex)
   const exact = color.hex === hex
   const sample = (size: string) => (
@@ -28,7 +31,14 @@ export function ColorTitle({ hex, heading: Heading, linked = true, className }: 
   )
   return (
     <>
-      <Heading className={`leading-none font-bold tracking-[-0.045em] ${className}`}>{hex}</Heading>
+      <Heading className={`leading-none font-bold tracking-[-0.045em] ${className}`}>
+        <button type="button" title="Copy code" onClick={() => copy(hex)} className="group relative rounded-[0.15em] tracking-[inherit]">
+          {hex}
+          {/* Beside the text, so that nothing moves when it shows. A finger cannot hover, so there it is always there, but quiet.
+              Very large text on a small phone leaves no room for it. */}
+          <CopyIcon className="absolute top-1/2 left-full ml-[0.2em] size-[max(18px,0.32em)] -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-60 max-[11rem]:hidden" />
+        </button>
+      </Heading>
       {linked ? (
         <p className="mt-4 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 font-medium sm:text-lg">
           {exact ? color.name : (

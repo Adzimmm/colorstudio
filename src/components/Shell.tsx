@@ -86,6 +86,7 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
   const topColor = covered ? '#FFFFFF' : hero.background
   useThemeColor(topColor)
 
+  const soonId = useId()
   const tabs = <Tabs screen={screen} hex={hex} url={url} />
 
   return (
@@ -102,12 +103,18 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
           </div>
           <div ref={refract} className="glass pointer-events-auto hidden h-12 items-center rounded-full sm:flex">{tabs}</div>
           <div className="flex justify-end gap-2 sm:flex-[1_0_0%] md:gap-3">
-            <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
-              {/* A plain link, so nothing from Ko-fi loads or counts visitors here. */}
-              <a href="https://ko-fi.com/adzimmm" target="_blank" rel="noreferrer" title="Buy me a coffee" aria-label="Buy me a coffee" className={ACTION}>
-                <CupIcon className="size-[1.35em]" />
-                <span className="hidden xl:inline">Buy me a coffee</span>
-              </a>
+            {/* Off for now. When it is ready, this is a plain link to https://ko-fi.com/adzimmm again, so nothing from there loads here. */}
+            <div className="group pointer-events-auto relative">
+              <div ref={refract} className="glass flex h-12 rounded-full">
+                {/* Not `disabled`, because then the keyboard could not reach the reason. */}
+                <button type="button" aria-disabled="true" aria-label="Buy me a coffee" aria-describedby={soonId} className={`${ACTION} cursor-not-allowed`}>
+                  <CupIcon className="size-[1.35em] opacity-40" />
+                  <span className="hidden opacity-40 xl:inline">Buy me a coffee</span>
+                </button>
+              </div>
+              <p id={soonId} role="tooltip" className="pointer-events-none invisible absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded-full bg-ink px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                Not available yet
+              </p>
             </div>
             <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
               <button type="button" title="Menu" popoverTarget={menuId} className={ACTION}>

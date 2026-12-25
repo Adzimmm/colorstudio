@@ -50,8 +50,14 @@ export function ColorInput({ label, hex, glass, alignEnd, onPreview, onCommit }:
   const active = !open ? -1 : typing?.chosen ?? (readColor(draft) ? -1 : 0)
 
   const submit = (text: string): boolean => {
-    const chosen = readColor(text)
     setTyping(null)
+    // An emptied field is not a mistake: the colour is still there, so its code returns.
+    if (!text.trim()) {
+      setError(false)
+      setDraft(hex)
+      return true
+    }
+    const chosen = readColor(text)
     setError(!chosen)
     if (!chosen) return false
     setDraft(chosen)
@@ -83,7 +89,7 @@ export function ColorInput({ label, hex, glass, alignEnd, onPreview, onCommit }:
           {onPreview && <WheelButton label={label} hex={hex} onPreview={onPreview} onCommit={onCommit} />}
         </span>
         <input
-          ref={field} type="text" role="combobox" aria-label={label} value={draft}
+          ref={field} type="text" role="combobox" aria-label={label} value={draft} placeholder={hex}
           spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" enterKeyHint="done"
           aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined}
           aria-activedescendant={active < 0 ? undefined : `${listId}-${active}`}

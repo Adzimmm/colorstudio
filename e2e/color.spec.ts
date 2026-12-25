@@ -76,6 +76,33 @@ test('a pressed suggestion wins where the browser takes the focus away first', a
   await expect(suggestions(page)).toHaveCount(0)
 })
 
+test('a press on the large code copies it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/?c=3366cc')
+  const code = heading(page).getByRole('button')
+  const sign = code.locator('svg')
+  await expect(sign).toHaveCSS('opacity', '0')
+  await code.hover()
+  await expect(sign).toHaveCSS('opacity', '1')
+  await code.click()
+  await expect(page.getByText('Copied #3366CC')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('#3366CC')
+})
+
+test('an emptied field gets the code of the colour back', async ({ page }) => {
+  await page.goto('/?c=3366cc')
+  const before = await page.evaluate(() => history.length)
+  await input(page).fill('')
+  await expect(input(page)).toHaveAttribute('placeholder', '#3366CC')
+  await input(page).blur()
+  await expect(input(page)).toHaveValue('#3366CC')
+  await input(page).fill('  ')
+  await page.keyboard.press('Enter')
+  await expect(input(page)).toHaveValue('#3366CC')
+  await expect(input(page)).toHaveAttribute('aria-invalid', 'false')
+  expect(await page.evaluate(() => history.length)).toBe(before)
+})
+
 test('suggestions work by keyboard', async ({ page }) => {
   await page.goto('/')
   await input(page).focus()

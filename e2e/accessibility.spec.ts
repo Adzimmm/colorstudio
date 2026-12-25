@@ -86,6 +86,8 @@ test('the sheet makes room for what the keyboard reaches', async ({ page }) => {
   // Chrome glides for a moment after a wheel, and would carry on over what the keyboard does.
   await page.waitForTimeout(600)
   expect(await covered()).toBe(true)
+  // The large code comes first, and then the picture.
+  await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Shift+Tab')
   await expect(page.getByRole('slider', { name: 'Down' })).toBeFocused()
   await expect.poll(covered).toBe(false)
