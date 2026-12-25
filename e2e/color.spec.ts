@@ -1,0 +1,213 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const input = (page: Page) => page.getByRole('combobox', { name: 'Color', exact: true })
+const heading = (page: Page) => page.getByRole('heading', { level: 1 })
+
+test('opens links, including ones with other parameters', async ({ page }) => {
+  await page.goto('/')
+  await expect(heading(page)).toHaveText('#70E6D2')
+  for (const query of ['?c=3366cc', '?c=3366cc&utm_source=x', '?c=%233366CC']) {
+    await page.goto(`/${query}`)
+    await expect(heading(page)).toHaveText('#3366CC')
+    await expect(input(page)).toHaveValue('#3366CC')
+  }
+  await page.goto('/?c=nope')
+  await expect(page.getByRole('alert')).toHaveText('That link has an invalid color')
+  await expect(heading(page)).toHaveText('#70E6D2')
+})
+
+test('keeps the last valid colour when input is invalid', async ({ page }) => {
+  await page.goto('/')
+  await input(page).fill('rgb(300, 0, 0)')
+  await input(page).press('Enter')
+  await expect(page.getByText('Enter a color like')).toBeVisible()
+  await expect(input(page)).toHaveAttribute('aria-invalid', 'true')
+  await expect(heading(page)).toHaveText('#70E6D2')
+  await input(page).fill('rgb(255, 0, 0)')
+  await input(page).press('Enter')
+  await expect(page.getByText('Enter a color like')).toBeHidden()
+  await expect(heading(page)).toHaveText('#FF0000')
+  await expect(page).toHaveURL(/\?c=ff0000$/)
+})
+
+test('reads names, and says which name is nearest', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('Close to')).toBeVisible()
+  await page.getByRole('link', { name: 'Light teal' }).click()
+  await expect(heading(page)).toHaveText('#90E4C1')
+  await expect(page.getByRole('main').getByText('Light teal', { exact: true })).toBeVisible()
+  await expect(page.getByText('Close to')).toBeHidden()
+  await input(page).fill('Rebecca Purple')
+  await input(page).press('Enter')
+  await expect(heading(page)).toHaveText('#663399')
+  await expect(input(page)).toHaveValue('#663399')
+  await expect(page.getByRole('button', { name: 'Copy CSS name rebeccapurple' })).toBeVisible()
+})
+
+test('a suggested name applies at once, a typed one waits for Enter', async ({ page }) => {
+  await page.goto('/')
+  const before = await page.evaluate(() => history.length)
+  await input(page).focus()
+  await page.keyboard.type('Coral')
+  await expect(input(page)).toHaveValue('Coral')
+  await expect(page.locator('datalist option[value="Coral pink"]')).toHaveCount(1)
+  await expect(heading(page)).toHaveText('#70E6D2')
+  // What browsers send when a suggestion is chosen.
+  await input(page).evaluate((element) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, 'Coral pink')
+    element.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }))
+  })
+  await expect(heading(page)).toHaveText('#FF6163')
+  await expect(input(page)).toHaveValue('#FF6163')
+  await input(page).blur()
+  expect(await page.evaluate(() => history.length)).toBe(before + 1)
+})
+
+test('Back and Forward restore the colour', async ({ page }) => {
+  await page.goto('/?c=3366cc')
+  await page.getByRole('button', { name: /^Use .*Shades 4 of 8/ }).click()
+  const shade = await heading(page).textContent()
+  expect(shade).not.toBe('#3366CC')
+  await page.goBack()
+  await expect(heading(page)).toHaveText('#3366CC')
+  await expect(input(page)).toHaveValue('#3366CC')
+  await page.goForward()
+  await expect(heading(page)).toHaveText(shade!)
+})
+
+test('a picker drag adds one history entry', async ({ page }) => {
+  await page.goto('/')
+  const before = await page.evaluate(() => history.length)
+  const picker = page.getByLabel('Color picker')
+  const drag = (type: string, value: string) => picker.evaluate((element, [name, next]) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, next)
+    element.dispatchEvent(new Event(name!, { bubbles: true }))
+  }, [type, value])
+  for (const value of ['#112233', '#223344', '#334455']) {
+    await drag('input', value)
+    await expect(heading(page)).toHaveText(value)
+  }
+  expect(await page.evaluate(() => history.length)).toBe(before)
+  await drag('change', '#334455')
+  await expect(page).toHaveURL(/\?c=334455$/)
+  expect(await page.evaluate(() => history.length)).toBe(before + 1)
+  await page.goBack()
+  await expect(heading(page)).toHaveText('#70E6D2')
+})
+
+test('copies codes and the share link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+  await page.getByRole('button', { name: /^Copy RGB/ }).click()
+  await expect(page.getByText('Copied rgb(112, 230, 210)')).toBeVisible()
+  expect(await clipboard()).toBe('rgb(112, 230, 210)')
+  await page.getByRole('button', { name: 'Share' }).click()
+  await expect(page.getByText('Link copied')).toBeVisible()
+  expect(await clipboard()).toMatch(/\/\?c=70e6d2$/)
+})
+
+test('offers the text when copying is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Copy HEX/ }).click()
+  await expect(page.getByLabel('Press Ctrl+C or ⌘C to copy')).toBeFocused()
+  expect(await page.evaluate(() => {
+    const field = document.activeElement as HTMLInputElement
+    return field.value.slice(field.selectionStart!, field.selectionEnd!)
+  })).toBe('#70E6D2')
+})
+
+test('explains missing hues for neutral colours', async ({ page }) => {
+  await page.goto('/?c=808080')
+  await expect(page.getByText('No related hues for a neutral color')).toBeVisible()
+  await expect(page.getByText('Complementary')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Use #7F7F7F, Inverse' })).toBeVisible()
+})
+
+test('works by keyboard', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Use .*Tints 3 of 8/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(heading(page)).toHaveText('#9AEDDD')
+})
+
+test.describe('phone at 320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true })
+
+  test('fits, and a tapped swatch offers Copy and Use', async ({ page }) => {
+    await page.goto('/')
+    const tints = page.getByRole('region', { name: 'Tints' })
+    await tints.getByRole('button', { name: /3 of 8/ }).tap()
+    await expect(tints.getByRole('button', { name: 'Copy' })).toBeVisible()
+    await expect(heading(page)).toHaveText('#70E6D2')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    await tints.getByRole('button', { name: 'Use' }).tap()
+    await expect(heading(page)).toHaveText('#9AEDDD')
+  })
+})
+
+test.describe('Safari on iOS', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  // Imitates the events recorded in Safari on iOS 26: input and change for every step, then blur.
+  const step = (page: Page, value: string) => page.getByLabel('Color picker').evaluate((element, next) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, next)
+    element.dispatchEvent(new Event('input', { bubbles: true }))
+    element.dispatchEvent(new Event('change', { bubbles: true }))
+  }, value)
+  const send = (page: Page, type: string) => page.getByLabel('Color picker').dispatchEvent(type)
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => Object.assign(window, { GestureEvent: class {} }))
+    await page.goto('/?c=3366cc')
+  })
+
+  test('many steps make one history entry', async ({ page }) => {
+    const before = await page.evaluate(() => history.length)
+    await send(page, 'click')
+    for (let i = 0; i < 120; i++) await step(page, `#ff${(i + 16).toString(16)}00`)
+    await expect(heading(page)).toHaveText('#FF8700')
+    await send(page, 'blur')
+    await expect(page).toHaveURL(/\?c=ff8700$/)
+    expect(await page.evaluate(() => history.length)).toBe(before + 1)
+    await page.goBack()
+    await expect(heading(page)).toHaveText('#3366CC')
+  })
+
+  test('closing without choosing leaves Back as it was', async ({ page }) => {
+    await page.goto('/?c=112233')
+    await send(page, 'click')
+    await send(page, 'blur')
+    await page.waitForTimeout(200)
+    await expect(heading(page)).toHaveText('#112233')
+    await page.goBack()
+    await expect(heading(page)).toHaveText('#3366CC')
+  })
+
+  test('the status bar gets a new element to follow for every colour', async ({ page }) => {
+    const strip = page.locator('.status-bar')
+    await expect(strip).toHaveCSS('background-color', 'rgb(51, 102, 204)')
+    const first = await strip.elementHandle()
+    await input(page).fill('coral')
+    await input(page).press('Enter')
+    await expect(strip).toHaveCSS('background-color', 'rgb(255, 127, 80)')
+    expect(await first!.evaluate((element) => element.isConnected)).toBe(false)
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect(strip).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(strip).toHaveCSS('background-color', 'rgb(255, 127, 80)')
+  })
+
+  test('Enter closes the keyboard only when the colour is valid', async ({ page }) => {
+    await input(page).fill('nope')
+    await input(page).press('Enter')
+    await expect(input(page)).toBeFocused()
+    await input(page).fill('ff0000')
+    await input(page).press('Enter')
+    await expect(input(page)).not.toBeFocused()
+    await expect(heading(page)).toHaveText('#FF0000')
+  })
+})

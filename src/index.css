@@ -1,0 +1,361 @@
+@import "tailwindcss";
+
+/*
+ * Glass is only for things people press: navigation, fields over colour, buttons and the Export panel.
+ * Samples and results sit flat on white, so nothing tints or covers the colours being judged.
+ */
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* In pixels, so larger text gets the room and the gaps between things do not grow with it. */
+  --spacing: 4px;
+
+  /* The iOS text sizes, in rem so they follow the reader's own setting. */
+  --text-*: initial;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 0.8125rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1.375rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2.125rem;
+  --text-2xl: 2.125rem;
+  --text-2xl--line-height: 2.5625rem;
+
+  /* Neutral on purpose: the only strong colour on screen is the user's. */
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-ink: #1d1d1f;
+  --color-soft: #636366;
+  --color-fill: #f5f5f7;
+  --color-fill-strong: #ededf0;
+  --color-line: #dcdce0;
+  --color-pass: #17742f;
+  --color-warn: #8a5a00;
+  --color-fail: #c4001a;
+  --color-focus: #0071e3;
+
+  /* A spring that passes its target by 2%, then settles. */
+  --ease-spring: linear(0, 0.038, 0.131, 0.251, 0.38, 0.505, 0.618, 0.716, 0.798, 0.864, 0.915, 0.953, 0.98, 0.998, 1.01, 1.016, 1.019, 1.02, 1.019, 1.017, 1.014, 1.012, 1.009, 1.007, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* The real height is set by Shell. */
+    --header: 4.5rem;
+    scroll-padding-top: calc(var(--header) + 0.5rem);
+    background: var(--color-white);
+  }
+
+  @media (width < 40rem) {
+    :root {
+      scroll-padding-bottom: 6rem;
+    }
+  }
+
+  body {
+    @apply text-base text-ink antialiased;
+  }
+
+  button, label:has(input), summary {
+    @apply cursor-pointer;
+  }
+
+  /* Stops the page behind an open dialog from scrolling. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button,
+  input[list]::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /*
+   * The blur and the lit edge are separate layers, because an element with a backdrop filter
+   * hides the page from any filter inside it. glass.ts sets --refraction where the browser can bend light.
+   */
+  .glass {
+    /* Even over black, ink text on this tint reaches 5.9:1. */
+    --tint: rgb(255 255 255 / 0.6);
+    --edge: 255 255 255;
+    --blur: 7px;
+    --saturation: 1.5;
+    --shadow: 0 8px 24px;
+    position: relative;
+    isolation: isolate;
+    color: var(--color-ink);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.06), var(--shadow) rgb(0 0 0 / 0.1);
+    transition: color 0.25s;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    &::before {
+      z-index: -1;
+      background-color: var(--tint);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturation));
+      /* Bending comes after the blur. The other way round, Chrome lets sharp text through at the rim. */
+      backdrop-filter: blur(var(--blur)) var(--refraction,) saturate(var(--saturation));
+      transition: background-color 0.25s;
+    }
+
+    /* Light catches the top left and bottom right, as on a real rim. */
+    &::after {
+      padding: 1px;
+      background: linear-gradient(135deg, rgb(var(--edge) / 0.95), rgb(var(--edge) / 0.3) 35%, rgb(var(--edge) / 0.15) 65%, rgb(var(--edge) / 0.8));
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      box-shadow: inset 0 1px 6px rgb(var(--edge) / 0.35);
+    }
+  }
+
+  /*
+   * Over the colour itself the glass can be clear. Text there is black or white, whichever is stronger,
+   * and always reaches 4.5:1 on the bare colour. These tints only push the colour further from the text.
+   * The saturation stays, so the glass never shows a stronger colour than the one being looked at.
+   */
+  [data-over] .glass {
+    --saturation: 1;
+  }
+
+  [data-over="light"] .glass {
+    --tint: rgb(255 255 255 / 0.36);
+    color: var(--color-black);
+  }
+
+  [data-over="dark"] .glass {
+    --tint: rgb(0 0 0 / 0.16);
+    color: var(--color-white);
+  }
+
+  /* Ends within the 12px below the tab bar, because Safari on iOS cuts off anything fixed past that. */
+  .screen-tabs .glass {
+    --shadow: 0 2px 10px;
+  }
+
+  /* A larger pane is thicker and hides more, so the text on it stays easy to read. */
+  .export-panel {
+    --tint: rgb(250 250 252 / 0.86);
+    --blur: 28px;
+  }
+
+  /* Softens the page where it scrolls under the floating controls, so text there does not compete with them. */
+  .scroll-edge {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    mask: linear-gradient(#000 40%, transparent);
+    transition: opacity 0.25s;
+
+    /* Safari on iOS has a solid white status bar above this, so there the page fades into it. */
+    @supports (-webkit-touch-callout: none) {
+      bottom: auto;
+      height: 24px;
+      background: linear-gradient(var(--color-white), transparent);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      mask: none;
+    }
+  }
+
+  /*
+   * Safari on iOS colours its status bar like the element fixed at the top edge, but looks again only when that
+   * is a new element, so Shell adds a new one for each colour. The mask hides it from people, not from Safari.
+   */
+  .status-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 30;
+    height: 12px;
+    pointer-events: none;
+    mask: linear-gradient(transparent, transparent);
+  }
+
+  /* A clear ring that marks the chosen step on a strip of colour. */
+  .lens {
+    border-radius: 0.875rem;
+    -webkit-backdrop-filter: var(--refraction,) brightness(1);
+    backdrop-filter: var(--refraction,) brightness(1);
+    box-shadow:
+      inset 0 0 0 2.5px var(--color-white),
+      inset 0 0 0 3px rgb(0 0 0 / 0.35),
+      inset 0 2px 6px 2px rgb(255 255 255 / 0.35),
+      0 0 0 0.5px rgb(0 0 0 / 0.35),
+      0 6px 18px rgb(0 0 0 / 0.28);
+  }
+
+  /* The moving part of tabs and segmented controls. */
+  .thumb {
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.14);
+    transition: transform 0.5s var(--ease-spring);
+  }
+
+  /* Marks the current tab. */
+  .tab-marker {
+    background: rgb(0 0 0 / 0.09);
+  }
+
+  [data-over="dark"] .tab-marker {
+    background: rgb(255 255 255 / 0.26);
+  }
+
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-fill-strong px-5 text-sm font-medium transition hover:bg-line active:scale-97 active:bg-line;
+  }
+
+  .button-primary {
+    @apply bg-ink text-white hover:bg-black active:bg-black;
+  }
+
+  .choice {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-radius: 1.375rem;
+    background: var(--color-fill-strong);
+    padding: 3px;
+
+    > .thumb {
+      position: absolute;
+      inset: 3px auto 3px 3px;
+      width: calc((100% - 6px) / var(--count));
+      transform: translateX(calc(var(--index) * 100%));
+    }
+  }
+
+  /* Large text on a small phone: one option per line. */
+  @container (width < 13rem) {
+    .choice {
+      grid-auto-flow: row;
+
+      > .thumb {
+        inset: 3px 3px auto;
+        width: auto;
+        height: calc((100% - 6px) / var(--count));
+        transform: translateY(calc(var(--index) * 100%));
+      }
+    }
+  }
+}
+
+/*
+ * Focus rings. Outside any layer, so they win over the shadows of the elements they surround.
+ * White next to blue shows on any colour. Headings that only receive focus from code have none. That is said
+ * here and not in a later rule, because the build can join this list into one :is(), which wins over that rule.
+ */
+:focus-visible:not([tabindex="-1"]),
+.focus-host:has(> input:focus-visible) {
+  outline: 2px solid var(--color-white);
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px var(--color-focus);
+}
+
+/* The container shows the ring for an input that is invisible or has no border. */
+.focus-host > input:focus-visible,
+[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/*
+ * Moving between screens. The names are set only while something moves, by transition.ts:
+ * an element with a name cannot blur what is behind it, which would turn off the glass.
+ */
+[data-moving] .tab-marker { view-transition-name: tab; }
+[data-moving="zoom"] .hero { view-transition-name: hero; }
+[data-moving="zoom"] .sheet { view-transition-name: sheet; }
+[data-moving="zoom"] .screen-header { view-transition-name: header; }
+[data-moving="zoom"] .screen-tabs { view-transition-name: tabs; }
+
+/* Afterwards Safari leaves the glass unblurred until its container is composited again, so that changes here. */
+[data-moving="zoom"] :is(.screen-header, .screen-tabs) { will-change: transform; }
+
+/* The pressed sample becomes the hero. Only its colour grows, because its small text would stretch. */
+[data-growing] {
+  view-transition-name: hero;
+  color: transparent !important;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-spring);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.25s;
+}
+
+/* Otherwise the arriving sheet would cover them until the end. */
+::view-transition-group(header),
+::view-transition-group(tabs),
+::view-transition-group(tab) {
+  z-index: 1;
+}
+
+::view-transition-old(hero),
+::view-transition-new(hero) {
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 100%;
+}
+
+::view-transition-new(sheet):only-child {
+  animation: rise 0.45s var(--ease-spring);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass {
+    --tint: var(--color-white) !important;
+    color: var(--color-ink) !important;
+    box-shadow: 0 0 0 1px var(--color-ink);
+  }
+
+  .tab-marker {
+    background: rgb(0 0 0 / 0.14) !important;
+  }
+}
+
+/* Windows contrast themes remove shadows and backgrounds, so the shapes need real borders. */
+@media (forced-colors: active) {
+  .glass, .lens, .thumb, .button {
+    border: 1px solid;
+  }
+}

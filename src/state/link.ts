@@ -1,0 +1,101 @@
+import { useState, useSyncExternalStore } from 'react'
+import { FAMILIES, parseColor, type Family, type Hex } from '../engine'
+
+export const DEFAULT_COLOR: Hex = '#70E6D2'
+export const DEFAULT_BACKGROUND: Hex = '#FFFFFF'
+
+const CHANGE_EVENT = 'colorstudio:link'
+
+export type Route = {
+  /** True when the link names a colour that cannot be read. The default is used instead. */
+  invalid: boolean
+} & (
+  | { screen: 'color'; hex: Hex }
+  | { screen: 'contrast'; text: Hex; background: Hex }
+  | { screen: 'names'; query: string; family: Family | null }
+)
+
+export type Screen = Route['screen']
+
+function readColor(params: URLSearchParams, name: string, fallback: Hex) {
+  const value = params.get(name)
+  if (value === null) return { hex: fallback, invalid: false }
+  const hex = parseColor(value)
+  return { hex: hex ?? fallback, invalid: hex === null }
+}
+
+/** Reads `/?c=70e6d2`, `/contrast?t=70e6d2&b=ffffff` or `/names?q=sea&f=blue`. Every other parameter is ignored. */
+export function readRoute(pathname: string, search: string): Route {
+  const params = new URLSearchParams(search)
+  const path = pathname.replace(/\/+$/, '')
+  if (path === '/contrast') {
+    const text = readColor(params, 't', DEFAULT_COLOR)
+    const background = readColor(params, 'b', DEFAULT_BACKGROUND)
+    return {
+      screen: 'contrast', text: text.hex, background: background.hex,
+      invalid: text.invalid || background.invalid,
+    }
+  }
+  if (path === '/names') {
+    return {
+      screen: 'names', invalid: false, query: params.get('q') ?? '',
+      family: FAMILIES.find((family) => family === params.get('f')) ?? null,
+    }
+  }
+  return { screen: 'color', ...readColor(params, 'c', DEFAULT_COLOR) }
+}
+
+// Links never contain `#`, because browsers would treat the rest as a page position.
+const digits = (hex: Hex) => hex.slice(1).toLowerCase()
+
+export const colorUrl = (hex: Hex) => `/?c=${digits(hex)}`
+export const contrastUrl = (text: Hex, background: Hex) => `/contrast?t=${digits(text)}&b=${digits(background)}`
+
+export function namesUrl(query = '', family: Family | null = null): string {
+  const params = new URLSearchParams()
+  if (query) params.set('q', query)
+  if (family) params.set('f', family)
+  return params.size > 0 ? `/names?${params}` : '/names'
+}
+
+function routeUrl(route: Route): string {
+  if (route.screen === 'color') return colorUrl(route.hex)
+  if (route.screen === 'contrast') return contrastUrl(route.text, route.background)
+  return namesUrl(route.query, route.family)
+}
+
+/** Opens `url` in a new browser history entry, or in the current one, unless it already shows the same thing. */
+export function navigate(url: string, { replace = false } = {}): void {
+  const current = readRoute(location.pathname, location.search)
+  if (!current.invalid && routeUrl(current) === url) return
+  if (replace) history.replaceState(null, '', url)
+  else history.pushState(null, '', url)
+  window.dispatchEvent(new Event(CHANGE_EVENT))
+}
+
+function subscribe(listener: () => void): () => void {
+  window.addEventListener('popstate', listener)
+  window.addEventListener(CHANGE_EVENT, listener)
+  return () => {
+    window.removeEventListener('popstate', listener)
+    window.removeEventListener(CHANGE_EVENT, listener)
+  }
+}
+
+/** The current link, which is the single source of truth for the colours. */
+export function useLink(): string {
+  return useSyncExternalStore(subscribe, () => location.pathname + location.search)
+}
+
+/**
+ * Holds a picker drag until it is committed or the link changes.
+ * Clear it on commit: otherwise Back would return to the link it started from and show it again.
+ */
+export function usePreview<T>(link: string) {
+  const [preview, setPreview] = useState<{ value: T; link: string } | null>(null)
+  return {
+    value: preview?.link === link ? preview.value : null,
+    show: (value: T) => setPreview({ value, link }),
+    clear: () => setPreview(null),
+  }
+}
