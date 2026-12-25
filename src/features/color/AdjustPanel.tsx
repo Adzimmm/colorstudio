@@ -3,6 +3,7 @@ import { Choice } from '../../components/Choice'
 import type { Commit } from '../../components/usePickerCommit'
 import { useSliderCommit } from '../../components/useSliderCommit'
 import { fromCmyk, mixColor, readMix, toCmyk, type Cmyk, type Hex, type Mix } from '../../engine'
+import { ColorWheel } from './ColorWheel'
 
 interface Slider<T> {
   key: keyof T
@@ -59,7 +60,7 @@ interface Props {
   onCommit: Commit
 }
 
-/** Sliders for finding a colour by eye, or by its inks. */
+/** A wheel and sliders for finding a colour by eye, or by its inks. */
 export function AdjustPanel({ hex, onPreview, onCommit }: Props) {
   // Without the choice of sliders, because that changes no colour.
   const group = useRef<HTMLUListElement>(null)
@@ -77,6 +78,7 @@ export function AdjustPanel({ hex, onPreview, onCommit }: Props) {
     <section aria-labelledby="adjust" className="min-w-0">
       <h2 id="adjust" className="mb-3 font-semibold">Adjust color</h2>
       <div className="rounded-3xl bg-fill px-4 pt-4 pb-2 [&_legend]:sr-only">
+        <ColorWheel hex={hex} onPreview={onPreview} onCommit={onCommit} />
         <Choice legend="Sliders" name="sliders" options={KINDS} value={kind} onChange={setKind} />
         <ul ref={group} className="@container mt-2.5">
           <Sliders set={BASIC} shown={kind === 'basic'} hex={hex} onMove={move} />

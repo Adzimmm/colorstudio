@@ -46,7 +46,7 @@ ColorStudio
 - Back to Library returns to the same search and the same place on the page.
 - Library has no colour of its own, so the other tabs return to the last colour used.
 - Links never contain `#`. Unknown parameters such as `utm_source` are ignored.
-- Choosing a new colour adds one browser history entry. One use of the picker, one slider drag, one run of arrow keys or one press of Auto adjust adds one entry. A search adds none, because it updates the current entry. Picking from an image adds none either, so Back leaves the screen.
+- Choosing a new colour adds one browser history entry. One use of the picker, one drag of a slider or the wheel, one run of arrow keys or one press of Auto adjust adds one entry. A search adds none, because it updates the current entry. Picking from an image adds none either, so Back leaves the screen.
 
 ## 3. Screens
 
@@ -65,6 +65,7 @@ Desktop
 │ (● #70E6D2                ) │ Tints   ■■■■■■■■                           │
 │                             │ Shades  ■■■■■■■■                           │
 │ Adjust color                │ Tones   ■■■■■■■■                           │
+│          ( ◯ wheel )        │                                            │
 │ [ Basic | CMYK for print ]  │                                            │
 │ Hue         ━━━━━━●━━━━━    │                                            │
 │ Saturation  ━━━━━━━━●━━━    │                                            │
@@ -83,10 +84,11 @@ Phone: one column in the same order. Input, coffee and the menu stay
 at the top. The tabs stay at the bottom.
 ```
 
+- **Color wheel:** above the sliders. Hue goes around and saturation goes outwards, at the lightness of the colour. One drag adds one history entry. Keyboards and screen readers use the sliders, which do the same.
 - **Adjust color:** Hue, Saturation, Lightness and Temperature. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour. **CMYK for print** swaps them for Cyan, Magenta, Yellow and Black.
 - **Codes:** HEX, RGB, HSL, CMYK and OKLCH in one table. A note says that CMYK is an estimate, because printed colours depend on the printer and the paper.
 - **Related colors:** one card for each palette of colour theory. A small wheel shows where its colours sit, with the main colour as the large dot, and one sentence says what the palette is good for.
-- The input sits above the sliders, and on phones in the header. It reads codes and names, and suggests names while typing. A suggested name applies at once; typed text waits for Enter or for leaving the field.
+- The input sits above the sliders, and on phones in the header. Its circle only shows the colour. On Contrast, the circle opens the browser's picker. It reads codes and names, and suggests names while typing. A suggested name applies at once; typed text waits for Enter or for leaving the field.
 - The nearest name shows under the code, and opens that colour. The wording says how near it is: the name alone when exact, then "Almost exactly", "Close to" or "Nearest name:".
 - Click a code to copy it. Click a swatch to make it the main colour.
 - Phone keeps all three ramps. Tapping a swatch shows its HEX with Copy and Use actions.

@@ -76,7 +76,7 @@ function ColorPage({ link, committed, invalid }: { link: string; committed: Hex;
   const tokens = useMemo(() => colorTokens(hex), [hex])
   // On phones it stays in reach at the top. Elsewhere it belongs with the sliders.
   const inHeader = usePhone()
-  const field = <ColorInput label="Color" hex={hex} glass={inHeader} onPreview={preview.show} onCommit={commit} />
+  const field = <ColorInput label="Color" hex={hex} glass={inHeader} onCommit={commit} />
   useTitle(hex)
 
   return (

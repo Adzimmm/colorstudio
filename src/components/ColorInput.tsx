@@ -14,13 +14,13 @@ export const NameSuggestions = memo(() => (
 ))
 
 interface Props {
-  /** Accessible name; the picker is called `<label> picker`. */
+  /** Accessible name; the picker, if any, is called `<label> picker`. */
   label: string
   hex: Hex
   /** For a field that floats over colour. */
   glass?: boolean
-  /** Called while the picker is being dragged. */
-  onPreview: (hex: Hex) => void
+  /** Called while the picker is being dragged. Without this there is no picker, and the circle only shows the colour. */
+  onPreview?: (hex: Hex) => void
   /** Called once a colour is chosen. `replace` updates the current history entry instead of adding one. */
   onCommit: Commit
 }
@@ -30,7 +30,6 @@ export function ColorInput({ label, hex, glass, onPreview, onCommit }: Props) {
   const [shownHex, setShownHex] = useState(hex)
   const [error, setError] = useState(false)
   const errorId = useId()
-  const picker = useRef<HTMLInputElement>(null)
   const field = useRef<HTMLInputElement>(null)
 
   // Follow colour changes made elsewhere, such as the picker, a swatch or Back.
@@ -39,8 +38,6 @@ export function ColorInput({ label, hex, glass, onPreview, onCommit }: Props) {
     setDraft(hex)
     setError(false)
   }
-
-  usePickerCommit(picker, onCommit)
 
   const submit = (text: string): boolean => {
     const chosen = readColor(text)
@@ -62,11 +59,7 @@ export function ColorInput({ label, hex, glass, onPreview, onCommit }: Props) {
       <div ref={glass ? refract : undefined}
         className={`focus-host flex h-12 items-center gap-2 rounded-full pr-3 pl-2 ${glass ? 'glass' : 'bg-fill'}`}>
         <span className="focus-host relative size-8 shrink-0 rounded-full ring-1 ring-black/45 ring-inset" style={{ background: hex }}>
-          <input
-            ref={picker} type="color" aria-label={`${label} picker`} title="Pick a color" value={hex.toLowerCase()}
-            onChange={(event) => onPreview(parseColor(event.target.value) ?? hex)}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-          />
+          {onPreview && <Picker label={label} hex={hex} onPreview={onPreview} onCommit={onCommit} />}
         </span>
         <input
           ref={field} type="text" list={NAME_LIST} aria-label={label} value={draft}
@@ -97,5 +90,18 @@ export function ColorInput({ label, hex, glass, onPreview, onCommit }: Props) {
         )}
       </div>
     </form>
+  )
+}
+
+/** The browser's own colour picker, laid over the circle. */
+function Picker({ label, hex, onPreview, onCommit }: Required<Pick<Props, 'label' | 'hex' | 'onPreview' | 'onCommit'>>) {
+  const picker = useRef<HTMLInputElement>(null)
+  usePickerCommit(picker, onCommit)
+  return (
+    <input
+      ref={picker} type="color" aria-label={`${label} picker`} title="Pick a color" value={hex.toLowerCase()}
+      onChange={(event) => onPreview(parseColor(event.target.value) ?? hex)}
+      className="absolute inset-0 size-full cursor-pointer opacity-0"
+    />
   )
 }

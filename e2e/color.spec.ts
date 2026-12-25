@@ -75,24 +75,73 @@ test('Back and Forward restore the colour', async ({ page }) => {
   await expect(heading(page)).toHaveText(shade!)
 })
 
-test('a picker drag adds one history entry', async ({ page }) => {
-  await page.goto('/')
+const wheel = (page: Page) => page.locator('[data-wheel]')
+
+/** A place on the wheel: 0 degrees is at the top, and 1 is as far out as the marker goes. */
+async function onWheel(page: Page, degrees: number, distance: number) {
+  const box = (await wheel(page).boundingBox())!
+  const angle = (degrees * Math.PI) / 180
+  const reach = (box.width / 2 - 14) * distance
+  return [box.x + box.width / 2 + reach * Math.sin(angle), box.y + box.height / 2 - reach * Math.cos(angle)] as const
+}
+
+test('the wheel changes hue and saturation live, and one drag adds one history entry', async ({ page }) => {
+  await page.goto('/?c=3366cc')
   const before = await page.evaluate(() => history.length)
-  const picker = page.getByLabel('Color picker')
+  await wheel(page).scrollIntoViewIfNeeded()
+  await page.mouse.move(...await onWheel(page, 30, 0.9))
+  await page.mouse.down()
+  await expect(slider(page, 'Hue')).toHaveValue(/^(29|30|31)$/)
+  await expect(slider(page, 'Saturation')).toHaveValue(/^(89|90|91)$/)
+  await page.mouse.move(...await onWheel(page, 145, 0.5), { steps: 6 })
+  await expect(slider(page, 'Hue')).toHaveValue(/^14[4-6]$/)
+  await expect(slider(page, 'Saturation')).toHaveValue(/^(49|50|51)$/)
+  await expect(slider(page, 'Lightness')).toHaveValue('53')
+  // Outside the wheel it stays at the edge.
+  await page.mouse.move(...await onWheel(page, 145, 2), { steps: 3 })
+  await expect(slider(page, 'Saturation')).toHaveValue(/^(99|100)$/)
+  expect(await page.evaluate(() => history.length)).toBe(before)
+  await page.mouse.up()
+  const code = (await heading(page).textContent())!
+  await expect(page).toHaveURL(`/?c=${code.slice(1).toLowerCase()}`)
+  expect(await page.evaluate(() => history.length)).toBe(before + 1)
+  await page.goBack()
+  await expect(heading(page)).toHaveText('#3366CC')
+})
+
+test('the wheel also finds a colour from black', async ({ page }) => {
+  await page.goto('/?c=000000')
+  await wheel(page).scrollIntoViewIfNeeded()
+  await page.mouse.click(...await onWheel(page, 30, 1))
+  await expect(heading(page)).not.toHaveText('#000000')
+  await expect(slider(page, 'Hue')).toHaveValue(/^(28|29|30|31|32)$/)
+})
+
+test('the circle in the field only shows the colour', async ({ page }) => {
+  await page.goto('/')
+  await expect(input(page)).toBeVisible()
+  await expect(page.locator('input[type=color]')).toHaveCount(0)
+})
+
+test('a picker drag adds one history entry', async ({ page }) => {
+  await page.goto('/contrast?t=70e6d2&b=ffffff')
+  const before = await page.evaluate(() => history.length)
+  const field = page.getByRole('combobox', { name: 'Text', exact: true })
+  const picker = page.getByLabel('Text picker')
   const drag = (type: string, value: string) => picker.evaluate((element, [name, next]) => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, next)
     element.dispatchEvent(new Event(name!, { bubbles: true }))
   }, [type, value])
   for (const value of ['#112233', '#223344', '#334455']) {
     await drag('input', value)
-    await expect(heading(page)).toHaveText(value)
+    await expect(field).toHaveValue(value)
   }
   expect(await page.evaluate(() => history.length)).toBe(before)
   await drag('change', '#334455')
-  await expect(page).toHaveURL(/\?c=334455$/)
+  await expect(page).toHaveURL(/\?t=334455&b=ffffff$/)
   expect(await page.evaluate(() => history.length)).toBe(before + 1)
   await page.goBack()
-  await expect(heading(page)).toHaveText('#70E6D2')
+  await expect(field).toHaveValue('#70E6D2')
 })
 
 const slider = (page: Page, name: string) => page.getByRole('slider', { name })
@@ -198,36 +247,39 @@ test.describe('Safari on iOS', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
   // Imitates the events recorded in Safari on iOS 26: input and change for every step, then blur.
-  const step = (page: Page, value: string) => page.getByLabel('Color picker').evaluate((element, next) => {
+  const step = (page: Page, value: string) => page.getByLabel('Text picker').evaluate((element, next) => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, next)
     element.dispatchEvent(new Event('input', { bubbles: true }))
     element.dispatchEvent(new Event('change', { bubbles: true }))
   }, value)
-  const send = (page: Page, type: string) => page.getByLabel('Color picker').dispatchEvent(type)
+  const send = (page: Page, type: string) => page.getByLabel('Text picker').dispatchEvent(type)
 
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => Object.assign(window, { GestureEvent: class {} }))
     await page.goto('/?c=3366cc')
   })
 
+  const field = (page: Page) => page.getByRole('combobox', { name: 'Text', exact: true })
+
   test('many steps make one history entry', async ({ page }) => {
+    await page.goto('/contrast?t=3366cc&b=ffffff')
     const before = await page.evaluate(() => history.length)
     await send(page, 'click')
     for (let i = 0; i < 120; i++) await step(page, `#ff${(i + 16).toString(16)}00`)
-    await expect(heading(page)).toHaveText('#FF8700')
+    await expect(field(page)).toHaveValue('#FF8700')
     await send(page, 'blur')
-    await expect(page).toHaveURL(/\?c=ff8700$/)
+    await expect(page).toHaveURL(/\?t=ff8700&b=ffffff$/)
     expect(await page.evaluate(() => history.length)).toBe(before + 1)
     await page.goBack()
-    await expect(heading(page)).toHaveText('#3366CC')
+    await expect(field(page)).toHaveValue('#3366CC')
   })
 
   test('closing without choosing leaves Back as it was', async ({ page }) => {
-    await page.goto('/?c=112233')
+    await page.goto('/contrast?t=112233&b=ffffff')
     await send(page, 'click')
     await send(page, 'blur')
     await page.waitForTimeout(200)
-    await expect(heading(page)).toHaveText('#112233')
+    await expect(field(page)).toHaveValue('#112233')
     await page.goBack()
     await expect(heading(page)).toHaveText('#3366CC')
   })
