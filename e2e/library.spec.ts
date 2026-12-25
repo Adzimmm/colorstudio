@@ -8,8 +8,8 @@ test('lists every name by family', async ({ page }) => {
   await page.goto('/library')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Library')
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(10)
-  await expect(page.getByText('838 names', { exact: true })).toBeVisible()
-  await expect(tiles(page)).toHaveCount(838)
+  await expect(page.getByText('2,240 names', { exact: true })).toBeVisible()
+  await expect(tiles(page)).toHaveCount(2240)
   await expect(page.getByRole('button', { name: 'Export' })).toBeHidden()
 })
 
@@ -25,7 +25,7 @@ test('searches while typing, in one history entry', async ({ page }) => {
   await expect(search(page)).toHaveValue('light cor')
   await expect(tiles(page)).toHaveCount(1)
   await page.getByRole('button', { name: 'Clear search' }).click()
-  await expect(tiles(page)).toHaveCount(838)
+  await expect(tiles(page)).toHaveCount(2240)
   await expect(page).toHaveURL(/\/library$/)
 })
 
@@ -34,13 +34,13 @@ test('finds the names nearest to a code', async ({ page }) => {
   await search(page).fill('rgb(51, 102, 204)')
   await expect(page.getByText('The 24 names closest to #3366CC')).toBeVisible()
   await expect(tiles(page)).toHaveCount(24)
-  await expect(tiles(page).first()).toContainText('Royal blue')
+  await expect(tiles(page).first()).toContainText('Savoy blue')
 })
 
 test('shows one family, and explains an empty result', async ({ page }) => {
   await page.goto('/library')
   await page.getByRole('radio', { name: 'Teal' }).check({ force: true })
-  await expect(page.getByText('60 teal names')).toBeVisible()
+  await expect(page.getByText('131 teal names')).toBeVisible()
   await expect(page).toHaveURL(/\/library\?f=teal$/)
   await search(page).fill('coral')
   await expect(page.getByText('No name matches “coral” in Teal.')).toBeVisible()
@@ -49,19 +49,28 @@ test('shows one family, and explains an empty result', async ({ page }) => {
   await expect(page).toHaveURL(/\/library\?q=coral$/)
 })
 
-test('opens a colour, and Back returns to the same place', async ({ page }) => {
-  await page.goto('/library?q=green')
-  const tile = page.getByRole('link', { name: 'Forest green #228B22' })
-  await tile.scrollIntoViewIfNeeded()
-  const position = await page.evaluate(() => scrollY)
-  expect(position).toBeGreaterThan(200)
-  await tile.click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('#228B22')
-  await expect(page.getByRole('main')).toBeFocused()
-  expect(await page.evaluate(() => scrollY)).toBe(0)
-  await page.goBack()
-  await expect(search(page)).toHaveValue('green')
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(position)
+for (const [path, query] of [['/library', ''], ['/library?q=green', 'green']] as const) {
+  test(`opens a colour, and Back returns to the same place in ${path}`, async ({ page }) => {
+    await page.goto(path)
+    const tile = page.getByRole('link', { name: 'Forest green #228B22' })
+    await tile.scrollIntoViewIfNeeded()
+    const position = await page.evaluate(() => scrollY)
+    expect(position).toBeGreaterThan(200)
+    await tile.click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('#228B22')
+    await expect(page.getByRole('main')).toBeFocused()
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    await page.goBack()
+    await expect(search(page)).toHaveValue(query)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(position)
+  })
+}
+
+test('says where the names come from', async ({ page }) => {
+  await page.goto('/library')
+  await expect(page.getByRole('link', { name: 'color-names' })).toHaveAttribute('href', 'https://github.com/meodai/color-names')
+  const [license] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'license' }).click()])
+  await expect(license.getByText('Copyright (c) 2017 David Aerne')).toBeVisible()
 })
 
 test('the focus ring of a tile is not cut off', async ({ page }) => {

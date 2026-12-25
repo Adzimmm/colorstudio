@@ -1,6 +1,6 @@
 import { colorsNamed, converter } from 'culori'
-import { toLch, type Hex, type Lch } from './color'
-import { CSS_NAMES, SURVEY_NAMES } from './names-data'
+import type { Hex } from './color'
+import { CSS_NAMES, MORE_NAMES, SURVEY_NAMES } from './names-data'
 import { parseColor } from './parse'
 
 export const FAMILIES = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'brown', 'neutral'] as const
@@ -17,7 +17,7 @@ export interface NamedColor {
 interface Entry extends NamedColor {
   /** OKLab, for measuring distance. */
   lab: readonly [number, number, number]
-  /** Lowercase, with "gray" spelling, for searching. */
+  /** Plain lowercase letters, with "gray" spelling, for searching. */
   words: string
 }
 
@@ -27,10 +27,14 @@ const lab = (hex: Hex) => {
   return [l, a, b] as const
 }
 
-const simplify = (text: string) => text.toLowerCase().replace(/grey/g, 'gray').replace(/[^a-z]+/g, ' ').trim()
+/** Accents and apostrophes do not matter: "cafe" finds "Café noir", and "fools gold" finds "Fool's gold". */
+const simplify = (text: string) => text.normalize('NFD').replace(/[\p{M}'’]/gu, '').toLowerCase()
+  .replace(/grey/g, 'gray').replace(/[^a-z]+/g, ' ').trim()
 
 /** Sorts a colour by eye. The limits were tuned on the names that say their own colour, such as "Dusty blue". */
-function familyOf({ l, c, h }: Lch): Family {
+function familyOf([l, a, b]: Entry['lab']): Family {
+  const c = Math.hypot(a, b)
+  const h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360
   // Off-whites keep their hue unless it is weak, and warm ones look neutral for longer.
   const warm = h >= 40 && h < 115
   const neutral = l > 0.9 ? (warm ? 0.038 : 0.022) : l > 0.8 ? 0.03 : l < 0.25 ? 0.05 : 0.045
@@ -56,7 +60,8 @@ function familyOf({ l, c, h }: Lch): Family {
 function entry(name: string, hex: Hex, css?: string): Entry {
   // Pink and brown are shades of other hues, so the word is better evidence than any limit.
   const said = /(pink|brown)$/i.exec(name)?.[1]?.toLowerCase() as Family | undefined
-  return { name, hex, family: said ?? familyOf(toLch(hex)), css, lab: lab(hex), words: simplify(name) }
+  const place = lab(hex)
+  return { name, hex, family: said ?? familyOf(place), css, lab: place, words: simplify(name) }
 }
 
 const split = (list: string) => list.replace(/\n/g, '').split('|')
@@ -66,7 +71,7 @@ const ENTRIES: readonly Entry[] = [
     const css = name.replace(/ /g, '').toLowerCase() as keyof typeof colorsNamed
     return entry(name, `#${colorsNamed[css].toString(16).padStart(6, '0').toUpperCase()}`, css)
   }),
-  ...split(SURVEY_NAMES).map((item) => entry(item.slice(6), `#${item.slice(0, 6).toUpperCase()}`)),
+  ...[...split(SURVEY_NAMES), ...split(MORE_NAMES)].map((item) => entry(item.slice(6), `#${item.slice(0, 6).toUpperCase()}`)),
 ]
   // Light to dark, so each family reads as one long gradient.
   .sort((a, b) => b.lab[0] - a.lab[0])

@@ -93,7 +93,7 @@ test('nothing stays hidden in a very low window', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 256 })
   // A trial scrolls to the element, and fails when something covers it.
   await page.goto('/?c=ddddcc')
-  await page.getByRole('link', { name: 'Gainsboro' }).first().click({ trial: true })
+  await page.locator('.hero').getByRole('link').click({ trial: true })
   await page.goto('/contrast')
   await page.locator('.hero p').last().click({ trial: true })
   await page.goto('/image')

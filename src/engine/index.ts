@@ -1,4 +1,5 @@
 export * from './adjust'
+export * from './cmyk'
 export * from './color'
 export * from './contrast'
 export * from './format'

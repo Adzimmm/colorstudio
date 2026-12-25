@@ -1,8 +1,8 @@
 import { converter, formatHex } from 'culori'
 import { describe, expect, it } from 'vitest'
 import {
-  CONTRAST_TARGETS, checkContrast, contrastRatio, fixContrast, formatCodes, formatRatio, fromLch,
-  inverse, mixColor, parseColor, readMix, relatedColors, scale, shades, tints, toLch, tones, type Hex,
+  CONTRAST_TARGETS, adjustContrast, checkContrast, contrastLimits, contrastRatio, formatCodes, formatRatio, fromLch,
+  mixColor, parseColor, readMix, scale, shades, tints, toLch, tones, type Hex, type Pair, type Side,
 } from './index'
 
 /** Seeded, so a failure can be repeated. */
@@ -64,6 +64,7 @@ describe('conversion', () => {
       expect(fromLch(toLch(hex))).toBe(hex)
       expect(parseColor(codes.rgb)).toBe(hex)
       expect(parseColor(codes.hsl), codes.hsl).toBe(hex)
+      expect(parseColor(codes.cmyk), codes.cmyk).toBe(hex)
       expect(formatHex(toRgb(codes.oklch))?.toUpperCase(), codes.oklch).toBe(hex)
     }
   })
@@ -147,19 +148,6 @@ describe('sliders', () => {
   })
 })
 
-describe('related colours', () => {
-  it('rotates hue for #70E6D2', () => {
-    expect(relatedColors('#70E6D2')).toEqual({
-      complementary: '#FFB6CB', analogous: ['#97E3A9', '#69E2F7'], triadic: ['#D7C1FF', '#FFBF89'],
-    })
-    expect(inverse('#70E6D2')).toBe('#8F192D')
-    expect(inverse('#FFFFFF')).toBe('#000000')
-  })
-
-  it.each<Hex>(['#000000', '#808080', '#FFFFFF'])('has none for %s', (hex) =>
-    expect(relatedColors(hex)).toBeNull())
-})
-
 describe('contrast', () => {
   it('does not round a failing pair into a pass', () => {
     expect(checkContrast('#777777', '#FFFFFF')).toMatchObject({ label: '4.47', large: true, aa: false })
@@ -175,37 +163,37 @@ describe('contrast', () => {
   })
 })
 
-describe('fixContrast', () => {
+describe('contrastLimits', () => {
   it('fixes the blueprint example', () => {
-    const { darker, lighter } = fixContrast('#70E6D2', '#FFFFFF', 4.5)
-    expect(darker!.ratio).toBeGreaterThanOrEqual(4.5)
+    const { darker, lighter } = contrastLimits(toLch('#70E6D2'), '#FFFFFF', 4.5)
+    expect(darker).toMatchObject({ hex: '#008576' })
     expect(darker!.ratio).toBeLessThan(4.6)
     expect(lighter).toBeNull()
   })
 
-  it('leaves a passing pair alone', () => {
-    expect(fixContrast('#000000', '#FFFFFF', 7)).toEqual({ alreadyPasses: true, darker: null, lighter: null })
+  it('does not depend on the lightness of the colour', () => {
+    const { c, h } = toLch('#3366CC')
+    const at = (l: number) => contrastLimits({ l, c, h }, '#808080', 3)
+    expect(at(0.1)).toEqual(at(0.9))
   })
 
   it('reports when neither direction can pass', () => {
-    expect(fixContrast('#777777', '#777777', 7)).toMatchObject({ darker: null, lighter: null })
+    expect(contrastLimits(toLch('#777777'), '#777777', 7)).toEqual({ darker: null, lighter: null })
   })
 
   it('never labels a failing result as a pass, over 10,000 random pairs', () => {
-    const colors = randomColors(10000, 5)
     const others = randomColors(10000, 6)
     const targets = Object.values(CONTRAST_TARGETS)
-    colors.forEach((color, i) => {
+    randomColors(10000, 5).forEach((color, i) => {
       const other = others[i]!
       const target = targets[i % 3]!
-      const result = fixContrast(color, other, target)
-      if (result.alreadyPasses) return
-      for (const fix of [result.darker, result.lighter]) {
+      const { darker, lighter } = contrastLimits(toLch(color), other, target)
+      for (const fix of [darker, lighter]) {
         if (fix) expect(referenceRatio(fix.hex, other), `${color} on ${other}`).toBeGreaterThanOrEqual(target)
       }
       // A direction is null only when black or white itself fails.
-      expect(result.darker === null).toBe(referenceRatio('#000000', other) < target)
-      expect(result.lighter === null).toBe(referenceRatio('#FFFFFF', other) < target)
+      expect(darker === null).toBe(referenceRatio('#000000', other) < target)
+      expect(lighter === null).toBe(referenceRatio('#FFFFFF', other) < target)
     })
   }, 60000)
 
@@ -214,9 +202,9 @@ describe('fixContrast', () => {
     randomColors(150, 7).forEach((color, i) => {
       const other = others[i]!
       const base = toLch(color)
-      const result = fixContrast(color, other, 4.5)
-      if (result.alreadyPasses) return
-      for (const [fix, step] of [[result.darker, -0.001], [result.lighter, 0.001]] as const) {
+      if (referenceRatio(color, other) >= 4.5) return
+      const { darker, lighter } = contrastLimits(base, other, 4.5)
+      for (const [fix, step] of [[darker, -0.001], [lighter, 0.001]] as const) {
         if (!fix) continue
         let l = base.l
         while (l > 0 && l < 1 && referenceRatio(fromLch({ ...base, l }), other) < 4.5) l += step
@@ -227,4 +215,52 @@ describe('fixContrast', () => {
       }
     })
   }, 60000)
+})
+
+describe('adjustContrast', () => {
+  const adjust = (text: Hex, background: Hex, side: Side, target: number): Pair => {
+    const next = adjustContrast({ text: toLch(text), background: toLch(background) }, side, target)
+    return { text: fromLch(next.text), background: fromLch(next.background) }
+  }
+
+  it('changes only the chosen colour where that is enough, in the direction that is nearer', () => {
+    expect(adjust('#70E6D2', '#FFFFFF', 'text', 4.5)).toEqual({ text: '#008576', background: '#FFFFFF' })
+    const { text, background } = adjust('#70E6D2', '#FFFFFF', 'background', 4.5)
+    expect(text).toBe('#70E6D2')
+    expect(toLch(background).l).toBeLessThan(0.5)
+    expect(toLch(adjust('#808080', '#777777', 'text', 3).text).l).toBeGreaterThan(0.8)
+    expect(toLch(adjust('#606060', '#777777', 'text', 3).text).l).toBeLessThan(0.4)
+  })
+
+  it('changes the other colour where the chosen one cannot pass', () => {
+    // Nothing is lighter than white, and black on this gray is only 4.69:1.
+    const { text, background } = adjust('#FFFFFF', '#777777', 'text', 7)
+    expect(text).toBe('#FFFFFF')
+    expect(referenceRatio(text, background)).toBeGreaterThanOrEqual(7)
+  })
+
+  it('changes both where neither can pass alone, and keeps their hues', () => {
+    const { text, background } = adjust('#3366CC', '#CC6633', 'text', 7)
+    expect(referenceRatio(text, background)).toBeGreaterThanOrEqual(7)
+    expect(hueGap(toLch(text).h, toLch('#3366CC').h)).toBeLessThan(5)
+    expect(hueGap(toLch(background).h, toLch('#CC6633').h)).toBeLessThan(5)
+  })
+
+  it('always reaches the target, over 6,000 random pairs', () => {
+    const backgrounds = randomColors(6000, 12)
+    const targets = Object.values(CONTRAST_TARGETS)
+    randomColors(6000, 11).forEach((text, i) => {
+      const background = backgrounds[i]!
+      const target = targets[i % 3]!
+      const fixed = adjust(text, background, i % 2 ? 'text' : 'background', target)
+      expect(referenceRatio(fixed.text, fixed.background), `${text} on ${background}, ${target}`).toBeGreaterThanOrEqual(target)
+    })
+  }, 60000)
+
+  it('works for two equal colours and for black and white', () => {
+    for (const color of ['#777777', '#000000', '#FFFFFF', '#70E6D2'] as const) {
+      const { text, background } = adjust(color, color, 'text', 7)
+      expect(referenceRatio(text, background), color).toBeGreaterThanOrEqual(7)
+    }
+  })
 })

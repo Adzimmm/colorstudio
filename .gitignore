@@ -3,5 +3,19 @@ dist
 .DS_Store
 *.local
 
+# Keys and settings of one computer
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# Test results and logs
+coverage
+playwright-report
+test-results
+*.log
+
 # Private notes
 kajian-artyclick.md

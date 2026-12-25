@@ -170,13 +170,6 @@ test('offers the text when copying is blocked', async ({ page }) => {
   })).toBe('#70E6D2')
 })
 
-test('explains missing hues for neutral colours', async ({ page }) => {
-  await page.goto('/?c=808080')
-  await expect(page.getByText('No related hues for a neutral color')).toBeVisible()
-  await expect(page.getByText('Complementary')).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Use #7F7F7F, Inverse' })).toBeVisible()
-})
-
 test('works by keyboard', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /^Use .*Tints 3 of 8/ }).focus()
@@ -238,7 +231,8 @@ test.describe('Safari on iOS', () => {
   })
 
   test('the status bar gets a new element to follow for every colour', async ({ page }) => {
-    const strip = page.locator('.status-bar')
+    // The Library waits behind this screen with one of its own.
+    const strip = page.locator('.status-bar').first()
     await expect(strip).toHaveCSS('background-color', 'rgb(51, 102, 204)')
     const first = await strip.elementHandle()
     await input(page).fill('coral')

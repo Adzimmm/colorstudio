@@ -10,7 +10,7 @@ export default defineConfig({
     VitePWA({
       // src/offline.ts registers the service worker and checks for new versions.
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'licenses.txt'],
       manifest: {
         id: '/',
         name: 'ColorStudio',

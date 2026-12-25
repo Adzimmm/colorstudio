@@ -1,4 +1,4 @@
-import { useDeferredValue, useId, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useDeferredValue, useId, useLayoutEffect, useMemo, useRef, type ComponentPropsWithRef } from 'react'
 import { Link } from '../../components/Link'
 import { CrossIcon, SearchIcon } from '../../components/icons'
 import { refract } from '../../components/glass'
@@ -15,7 +15,11 @@ const SAMPLES: Record<Family, string> = {
   red: '#E5342C', orange: '#FF9230', yellow: '#FFD02E', green: '#35B558', teal: '#19AFB5',
   blue: '#2A7DE1', purple: '#8F4FD6', pink: '#FF7FA8', brown: '#93663F', neutral: '#8E8E93',
 }
+const BY_FAMILY = FAMILIES.map((id) => ({ id, colors: COLOR_NAMES.filter((color) => color.family === id) }))
 const ALL_SAMPLE = `conic-gradient(${[...FAMILIES.slice(0, 8), FAMILIES[0]].map((family) => SAMPLES[family]).join(', ')})`
+
+/** After a reload or Back, the browser looks for the old place in the page, so the page needs its full height at once. */
+const RETURNING = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'navigate'
 
 export function NameSearchField({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
   return (
@@ -55,6 +59,8 @@ export function LibraryScreen({ query, family, onFamily }: Props) {
   const result = useMemo(() => searchNames(shownQuery), [shownQuery])
   const colors = family && result.kind === 'names' ? result.colors.filter((color) => color.family === family) : result.colors
   const browsing = result.kind === 'names' && shownQuery.trim() === ''
+  // Opened by a link, the first family shows at once and the rest follow.
+  const all = useDeferredValue(true, RETURNING)
 
   return (
     <>
@@ -72,23 +78,24 @@ export function LibraryScreen({ query, family, onFamily }: Props) {
           No name matches “{shownQuery.trim()}”{family && ` in ${LABELS[family]}`}. Try a shorter word, or a code like #70E6D2.
         </p>
       ) : browsing && !family ? (
-        FAMILIES.map((id) => (
-          <Wall key={id} title={LABELS[id]} colors={COLOR_NAMES.filter((color) => color.family === id)} />
-        ))
+        (all ? BY_FAMILY : BY_FAMILY.slice(0, 1)).map(({ id, colors }) => <Wall key={id} title={LABELS[id]} colors={colors} />)
       ) : (
         <Wall title={family && browsing ? LABELS[family] : 'Results'} hideTitle colors={colors} />
       )}
 
       <p className="mx-auto max-w-6xl px-4 pt-8 text-sm text-soft sm:px-6">
-        Names come from CSS and from the{' '}
-        <a href="https://xkcd.com/color/rgb/" target="_blank" rel="noreferrer" className="rounded-sm underline underline-offset-2 hover:text-ink">xkcd color survey</a>,
-        which is in the public domain.
+        Names come from CSS, the <Source href="https://xkcd.com/color/rgb/">xkcd color survey</Source> and{' '}
+        <Source href="https://github.com/meodai/color-names">color-names</Source> by David Aerne (<Source href="/licenses.txt">license</Source>).
       </p>
     </>
   )
 }
 
-const count = (total: number, family: Family | null) => `${total} ${family ? `${family} ` : ''}${total === 1 ? 'name' : 'names'}`
+const Source = (props: ComponentPropsWithRef<'a'>) => (
+  <a {...props} target="_blank" rel="noreferrer" className="rounded-sm underline underline-offset-2 hover:text-ink" />
+)
+
+const count = (total: number, family: Family | null) => `${total.toLocaleString('en')} ${family ? `${family} ` : ''}${total === 1 ? 'name' : 'names'}`
 
 function FamilyPicker({ family, onFamily }: Pick<Props, 'family' | 'onFamily'>) {
   const row = useRef<HTMLDivElement>(null)
@@ -115,8 +122,14 @@ function FamilyPicker({ family, onFamily }: Pick<Props, 'family' | 'onFamily'>) 
   )
 }
 
+interface WallProps {
+  title: string
+  hideTitle?: boolean
+  colors: readonly NamedColor[]
+}
+
 /** Colours edge to edge, each with its own name on it. */
-function Wall({ title, hideTitle, colors }: { title: string; hideTitle?: boolean; colors: readonly NamedColor[] }) {
+const Wall = memo(({ title, hideTitle, colors }: WallProps) => {
   const id = useId()
   return (
     <section aria-labelledby={id} className="pt-6">
@@ -136,4 +149,4 @@ function Wall({ title, hideTitle, colors }: { title: string; hideTitle?: boolean
       </ul>
     </section>
   )
-}
+})

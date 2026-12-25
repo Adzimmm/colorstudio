@@ -24,3 +24,14 @@ export function animate(update: () => void, sample?: HTMLElement): void {
   // Rejected when the browser skips the animation, as in a hidden tab. The page has still changed.
   transition.ready.catch(() => {})
 }
+
+let gliding: ReturnType<typeof setTimeout> | undefined
+
+/** Lets the colours and the slider glide to their new values for this one change. A drag never does, because it would lag behind. */
+export function glide(update: () => void): void {
+  const root = document.documentElement
+  root.dataset.gliding = ''
+  clearTimeout(gliding)
+  gliding = setTimeout(() => delete root.dataset.gliding, 600)
+  update()
+}

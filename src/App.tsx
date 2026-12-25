@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Activity, memo, useEffect, useMemo, useRef, useState } from 'react'
 import { ColorInput, NameSuggestions } from './components/ColorInput'
 import { Shell } from './components/Shell'
 import { CopyProvider } from './components/copy'
 import type { Commit } from './components/usePickerCommit'
-import { toLch, type Family, type Hex, type Spot } from './engine'
+import { toLch, type Family, type Hex, type Pair, type Spot } from './engine'
 import { ColorHero } from './features/color/ColorHero'
 import { ColorScreen } from './features/color/ColorScreen'
-import { ContrastScreen, type Pair } from './features/contrast/ContrastScreen'
+import { ContrastScreen } from './features/contrast/ContrastScreen'
 import { PairHero } from './features/contrast/PairHero'
 import { colorTokens, imageTokens, pairTokens } from './features/export/tokens'
 import { ChooserHero, PickerHero } from './features/image/ImageHero'
@@ -32,18 +32,22 @@ export function App() {
   // Kept here, so the image is still open after a visit to another screen.
   const [picture, setPicture] = useState<Picture | null>(null)
 
-  // What was pressed to change the page often disappears with it. Keep keyboard focus nearby.
+  // What was pressed to change the page often disappears with it, or hides with the Library. Keep keyboard focus nearby.
   const view = route.screen === 'image' ? picture?.image : route.screen
   const lastView = useRef(view)
   useEffect(() => {
     if (lastView.current === view) return
     lastView.current = view
-    if (document.activeElement === document.body) document.querySelector('main')?.focus({ preventScroll: true })
+    const focused = document.activeElement
+    if (!focused || focused === document.body || focused.getClientRects().length === 0) {
+      document.querySelector('main')?.focus({ preventScroll: true })
+    }
   }, [view])
 
   return (
     <CopyProvider>
-      <NameSuggestions />
+      {/* Hidden work waits until the page is up. Browsers never show this list itself, so it can stay hidden. */}
+      <Activity mode="hidden"><NameSuggestions /></Activity>
       {route.screen === 'color' && <ColorPage link={link} committed={route.hex} invalid={route.invalid} />}
       {route.screen === 'contrast' && (
         <ContrastPage link={link} text={route.text} background={route.background} invalid={route.invalid} />
@@ -51,7 +55,12 @@ export function App() {
       {route.screen === 'image' && (
         <ImagePage link={link} committed={route.hex} invalid={route.invalid} picture={picture} onPicture={setPicture} />
       )}
-      {route.screen === 'library' && <LibraryPage link={link} color={lastColor} query={route.query} family={route.family} />}
+      {/* Made ready in spare time, because thousands of names take a moment. Last, so that the first <main> is the one in view. */}
+      <Activity mode={route.screen === 'library' ? 'visible' : 'hidden'}>
+        {route.screen === 'library'
+          ? <LibraryPage link={link} color={lastColor} query={route.query} family={route.family} />
+          : <LibraryPage link={libraryUrl()} color={DEFAULT_COLOR} query="" family={null} />}
+      </Activity>
     </CopyProvider>
   )
 }
@@ -169,7 +178,7 @@ interface LibraryPageProps {
   family: Family | null
 }
 
-function LibraryPage({ link, color, query, family }: LibraryPageProps) {
+const LibraryPage = memo(({ link, color, query, family }: LibraryPageProps) => {
   const [typed, setTyped] = useState({ query, link })
   // Back, Forward and the tabs change the link, and win over what was typed.
   if (typed.link !== link) setTyped({ query, link })
@@ -190,7 +199,7 @@ function LibraryPage({ link, color, query, family }: LibraryPageProps) {
         onFamily={(next) => navigate(libraryUrl(typed.query, next), { replace: true })} />
     </Shell>
   )
-}
+})
 
 function InvalidLink() {
   return <p role="alert" className="mb-6 text-sm font-medium text-fail">That link has an invalid color</p>

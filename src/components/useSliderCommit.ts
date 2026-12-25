@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import type { Commit } from '../../components/usePickerCommit'
-import type { Hex } from '../../engine'
+import type { Hex } from '../engine'
+import type { Commit } from './usePickerCommit'
 
 /** Holding an arrow key sends about 30 changes a second, and Safari allows about 100 link updates in 10 seconds. */
 const KEY_DELAY = 300

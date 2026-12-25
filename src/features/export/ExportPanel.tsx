@@ -79,7 +79,7 @@ export function ExportPanel({ groups, topColor, onClose }: Props) {
         <Choice legend="Format" name="format" options={FORMATS} value={format} onChange={setFormat} />
 
         <fieldset className="min-w-0">
-          <legend className="mb-2 text-xs text-soft">Include</legend>
+          <legend className="mb-2 pl-3 text-xs text-soft">Include</legend>
           <div className="flex flex-wrap gap-2">
             {groups.map((group) => (
               <label key={group.id} className="group focus-host flex min-h-9.5 items-center gap-1.5 rounded-full bg-black/6 px-3.5 text-sm has-checked:bg-ink has-checked:font-medium has-checked:text-white">

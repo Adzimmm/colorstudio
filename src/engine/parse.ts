@@ -1,4 +1,5 @@
 import { formatHex } from 'culori'
+import { fromCmyk } from './cmyk'
 import type { Hex } from './color'
 
 const NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)`
@@ -9,9 +10,11 @@ const RGB = new RegExp(
 const HSL = new RegExp(
   String.raw`^hsl\(\s*(${NUMBER})(?:deg)?${SEPARATOR}(${NUMBER})%${SEPARATOR}(${NUMBER})%\s*\)$`,
 )
+const INK = `(${NUMBER}%?)`
+const CMYK = new RegExp(String.raw`^(device-)?cmyk\(\s*${[INK, INK, INK, INK].join(SEPARATOR)}\s*\)$`)
 
 /**
- * Reads HEX (3 or 6 digits, `#` optional), `rgb()` or `hsl()`.
+ * Reads HEX (3 or 6 digits, `#` optional), `rgb()`, `hsl()` or `cmyk()`, which CSS spells `device-cmyk()`.
  * Returns null for anything else, including transparency and out-of-range channels.
  */
 export function parseColor(input: string): Hex | null {
@@ -36,6 +39,15 @@ export function parseColor(input: string): Hex | null {
     if ([s, l].some((v) => v < 0 || v > 100)) return null
     const hue = ((h % 360) + 360) % 360
     return formatHex({ mode: 'hsl', h: hue, s: s / 100, l: l / 100 }).toUpperCase() as Hex
+  }
+
+  const cmyk = CMYK.exec(text)
+  if (cmyk) {
+    // In CSS, numbers without a percent sign go from 0 to 1.
+    const full = cmyk[1] ? 100 : 1
+    const [c, m, y, k] = cmyk.slice(2).map((ink) => Number.parseFloat(ink) * (ink.endsWith('%') ? 1 : full)) as [number, number, number, number]
+    if ([c, m, y, k].some((v) => v < 0 || v > 100)) return null
+    return fromCmyk({ c, m, y, k })
   }
 
   return null

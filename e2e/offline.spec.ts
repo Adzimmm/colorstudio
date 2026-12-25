@@ -8,9 +8,11 @@ test('opens and works offline after one visit', async ({ page, context }) => {
 
   // Links that were never visited must open too.
   await page.goto('/contrast?t=777777&b=ffffff')
-  await expect(page.getByRole('heading', { name: '4.47:1' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Only clear when large' })).toBeVisible()
   await page.goto('/library?q=coral')
-  await expect(page.getByText('4 names')).toBeVisible()
+  await expect(page.getByText('9 names')).toBeVisible()
+  await page.goto('/licenses.txt')
+  await expect(page.getByText('MIT License')).toBeVisible()
   await page.goto('/?c=3366cc&utm_source=x')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('#3366CC')
   await page.getByRole('button', { name: 'Export' }).click()

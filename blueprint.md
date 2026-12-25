@@ -18,11 +18,12 @@ Version 1 · Built · Updated 25 December 2026
 |---|---|---|
 | Colour input and conversion | Palette generator | Button generator |
 | Tints, shades, tones, and a 50–950 scale | Colour names in Malay | Accounts |
-| Sliders for finding a colour by eye | Gradients, quizzes | |
-| Related colours | Saved palettes on the device | Ads and session recording |
-| Contrast check and auto-fix | Colour-blindness simulation | "Exact" CMYK without an ICC profile |
+| Sliders for finding a colour by eye, and for CMYK | Gradients, quizzes | |
+| Related colours from colour theory, on a colour wheel | Saved palettes on the device | Ads and session recording |
+| Contrast check and Auto adjust | Colour-blindness simulation | "Exact" CMYK without an ICC profile |
 | Colours and a palette from an image | Dark interface | |
 | Colour name dictionary in English | | |
+| CMYK codes, as an estimate | | |
 | Copy, export, share links | | |
 
 ## 2. Structure
@@ -39,13 +40,13 @@ ColorStudio
 **Main flow:** enter a colour, or pick one from an image → explore ramps → check contrast → fix it → export.
 
 - "Check contrast" on Color opens Contrast with that colour as the text and white as the background.
-- "Open" above either colour on Contrast opens it in Color.
+- "Open" above either colour on Contrast opens it in Color. On narrow fields only its arrow shows.
 - "Open in Color" on Image opens the picked colour in Color. The image stays open until the page is reloaded or closed.
 - The link on Image holds only the picked colour, never the image. With an image open, Share gives the link of that colour in Color.
 - A colour in Library opens in Color. Back returns to the same search and the same place on the page.
 - Library has no colour of its own, so the other tabs return to the last colour used.
 - Links never contain `#`. Unknown parameters such as `utm_source` are ignored.
-- Choosing a new colour adds one browser history entry. One use of the picker, one slider drag or one run of arrow keys adds one entry. A search adds none, because it updates the current entry. Picking from an image adds none either, so Back leaves the screen.
+- Choosing a new colour adds one browser history entry. One use of the picker, one slider drag, one run of arrow keys or one press of Auto adjust adds one entry. A search adds none, because it updates the current entry. Picking from an image adds none either, so Back leaves the screen.
 
 ## 3. Screens
 
@@ -62,20 +63,27 @@ Desktop
 │  Close to (● Light teal)                                                 │
 ├─────────────────────────────┬────────────────────────────────────────────┤
 │ Adjust color                │ Tints   ■■■■■■■■                           │
-│ Hue         ━━━━━━●━━━━━    │ Shades  ■■■■■■■■                           │
-│ Saturation  ━━━━━━━━●━━━    │ Tones   ■■■■■■■■                           │
-│ Lightness   ━━━━━━━━━●━━    │                                            │
-│ Temperature ━━━━━━●━━━━━    │ Related colors                             │
-│                             │ ■ ■ ■ ■ ■ ■                                │
-│ HEX RGB HSL OKLCH           │                                            │
-│ Contrast as text            │                                            │
+│ [ Basic | CMYK for print ]  │ Shades  ■■■■■■■■                           │
+│ Hue         ━━━━━━●━━━━━    │ Tones   ■■■■■■■■                           │
+│ Saturation  ━━━━━━━━●━━━    │                                            │
+│ Lightness   ━━━━━━━━━●━━    │ Related colors                             │
+│ Temperature ━━━━━━●━━━━━    │ ◯ Complementary      ◯ Split complementary │
+│                             │   ■■                   ■■■                 │
+│ HEX  RGB  HSL               │ ◯ Analogous          ◯ Triadic             │
+│ CMYK  OKLCH                 │   ■■■                  ■■■                 │
+│                             │ ◯ Square             ◯ Tetradic            │
+│ Contrast as text            │   ■■■■                 ■■■■                │
+│                             │ ◯ Monochromatic      Inverse               │
+│                             │   ■■■■■                ■                   │
 └─────────────────────────────┴────────────────────────────────────────────┘
 
 Phone: one column in the same order. Input, Share and Export stay
 at the top. The four screens stay at the bottom.
 ```
 
-- **Adjust color:** Hue, Saturation, Lightness and Temperature. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour.
+- **Adjust color:** Hue, Saturation, Lightness and Temperature. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour. **CMYK for print** swaps them for Cyan, Magenta, Yellow and Black.
+- **Codes:** HEX, RGB, HSL, CMYK and OKLCH in one table. A note says that CMYK is an estimate, because printed colours depend on the printer and the paper.
+- **Related colors:** one card for each palette of colour theory. A small wheel shows where its colours sit, with the main colour as the large dot, and one sentence says what the palette is good for.
 - The input reads codes and names, and suggests names while typing. A suggested name applies at once; typed text waits for Enter or for leaving the field.
 - The nearest name shows under the code, and opens that colour. The wording says how near it is: the name alone when exact, then "Almost exactly", "Close to" or "Nearest name:".
 - Click a code to copy it. Click a swatch to make it the main colour.
@@ -88,26 +96,38 @@ Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ (ColorStudio Color Contrast Image Library)                (Share Export) │
 │                                                                          │
-│  Large heading                                          the pair in use  │
-│  Body text sample                                                        │
+│  Can you read this?                                     the pair in use  │
+│  What contrast is for, in one sentence                                   │
 │  [Filled button]  [Button]  ☆                                            │
-├─────────────────────────────┬────────────────────────────────────────────┤
-│ Text        ⇄  Background   │ Fix contrast                               │
-│ (● #70E6D2)    (○ #FFFFFF)  │ Target [3 | 4.5 | 7]                       │
-│                             │ Change [Text | Background]                 │
-│ 1.50:1                      │                                            │
-│ Large text and UI   ✕ Fail  │ Before          Darker                     │
-│ Normal text, AA     ✕ Fail  │ #70E6D2 1.50    #008576 4.54               │
-│ Normal text, AAA    ✕ Fail  │                 [Apply]                    │
-└─────────────────────────────┴────────────────────────────────────────────┘
+├──────────────────────────────────────────────────────────────────────────┤
+│ Text        ⇄  Background          Goal                                  │
+│ (● #70E6D2)    (○ #FFFFFF)         [Headings 3 | Body 4.5 | Extra 7]     │
+│                                                                          │
+│ ✕ Hard to read          1.50:1     Before             After              │
+│ Body text needs at least 4.5:1.    Sample text        Sample text        │
+│ [         Auto adjust          ]   ✕ 1.50:1           ✓ 4.54:1           │
+│                                                                          │
+│ How it works                                  Change [Text | Background] │
+│ Text is easy to read when it is much darker or lighter than …            │
+│                                                                          │
+│ ━━━━━━━━━━ ✓ Clear enough ━━━━━━━━━━ ━━ ✕ Too close to the background ━━ │
+│ ████████████████████████████████████│╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱●╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱ │
+│                                                            Background ○  │
+└──────────────────────────────────────────────────────────────────────────┘
 
-Phone: preview → colours → ratio → fix, in one column.
+Phone: preview → colours → goal → answer and Auto adjust → samples →
+how it works, in one column. The answer and the button need no scrolling.
 ```
 
-- Show the nearest passing darker option and lighter option. If a direction cannot pass, say why, for example "No lighter text color can pass on this background".
-- If neither can pass, say so and suggest changing the other colour, or a lower target.
-- Apply can be undone with the browser Back button.
-- Status always uses an icon and a word, never colour alone.
+The page is for people who have never heard of contrast. From top to bottom it says what contrast is for, whether this pair is good enough, what to press, and why that works.
+
+- The answer is in words: "Hard to read" below 3:1, "Only clear when large" below 4.5:1, then "Easy to read", and "Very easy to read" from 7:1. The ratio stands next to it.
+- **Goal:** Headings (3:1), Body text (4.5:1) or Extra clear (7:1). Each one shows whether the pair reaches it. Body text is chosen first. The WCAG level, AA or AAA, appears only in the sentence below the result. On Color, each contrast tile lists what the color is good for: Body text, Headings, Icons.
+- **Auto adjust** reaches the goal in one press, with the smallest change of lightness. It changes the text, or the background when that is chosen under Change. Where that is not enough it changes the other colour, or both, and says so before it is pressed. There is always an answer.
+- Before and After stand side by side, already before the press. Afterwards the button says Undo, and the browser Back button does the same. A double click counts as one press.
+- **The track** shows every lightness of the chosen colour, from black to white. The part that is too close to the other colour is hatched, and a dot below shows where that other colour is. The colour passes exactly when the whole circle is inside a green zone. Dragging changes the pair live, with one history entry.
+- When Auto adjust is pressed, the circle glides into the green zone while the text at the top changes with it.
+- Status always uses an icon and a word or a ratio, never colour alone.
 
 ### 3.3 Image
 
@@ -124,7 +144,7 @@ Desktop
 │  └───────────────────────────────┘                                       │
 ├────────────────────────────────────────────┬─────────────────────────────┤
 │ Palette                                    │ Picked color  Open in Color │
-│ ■ ■ ■ ■ ■ ■                                │ HEX RGB HSL OKLCH           │
+│ ■ ■ ■ ■ ■ ■                                │ HEX RGB HSL CMYK OKLCH      │
 └────────────────────────────────────────────┴─────────────────────────────┘
 
 Phone: image → colour → palette → codes, in one column.
@@ -148,10 +168,10 @@ Desktop
 │ (ColorStudio Color Contrast Image Library) (⌕ Name or code)      (Share) │
 │                                                                          │
 │  Library                                                                 │
-│  838 names                                                               │
+│  2,240 names                                                             │
 │  ◉ All  ● Red  ● Orange  ● Yellow  …  ● Brown  ● Neutral                 │
 │                                                                          │
-│  Red 67                                                                  │
+│  Red 187                                                                 │
 │■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■│
 │■■ tiles, edge to edge, each with its name and HEX ■■■■■■■■■■■■■■■■■■■■■■■│
 └──────────────────────────────────────────────────────────────────────────┘
@@ -160,9 +180,10 @@ Phone: two or three tiles per row. The families scroll sideways.
 ```
 
 - Ten families, each sorted light to dark: red, orange, yellow, green, teal, blue, purple, pink, brown, neutral.
-- Search runs while typing. Words can be in any order, and "grey" and "gray" are the same. Exact names come first, then names that start with the text.
+- Search runs while typing. Words can be in any order, and "grey" and "gray" are the same, and accents and apostrophes can be left out. Exact names come first, then names that start with the text.
 - A colour code in the search shows the 24 nearest names.
-- The page names its sources and links to the survey.
+- The page names its sources and links to them, and to the licence of the names.
+- It is made ready in spare time after another screen opens, so it opens quickly.
 
 ### 3.5 Export panel
 
@@ -193,20 +214,22 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 
 | Feature | Rule |
 |---|---|
-| Input | HEX (3 or 6 digits, `#` optional), `rgb()`, `hsl()`, or a name from the dictionary. Transparency is not supported in version 1. |
-| Copied codes | HSL uses 1 decimal and OKLCH up to 5, so pasting a code back gives the same HEX |
+| Input | HEX (3 or 6 digits, `#` optional), `rgb()`, `hsl()`, `cmyk()`, or a name from the dictionary. Transparency is not supported in version 1. |
+| Copied codes | HSL and CMYK use 1 decimal and OKLCH up to 5, so pasting a code back gives the same HEX |
 | Ramps | 8 steps including the main colour, mixed in OKLab |
 | Tints | Toward white, stopping at 7/8 of the way |
 | Shades | Toward black, stopping at OKLab lightness 0.25, or at 40% of the main colour's lightness if that is lower |
 | Tones | Toward a grey of equal lightness, stopping at 7/8 of the way |
 | Scale 50–950 | 11 steps. Lightness and strength follow the average of Tailwind's own colours. The main colour stays exact at the step nearest to its lightness, so `#70E6D2` is 300. No step is stronger than the main colour. A step number does not promise a contrast ratio. |
 | Sliders | Hue and Lightness are OKLCH. Saturation is the share of the strongest chroma sRGB can show there. Temperature moves the colour toward orange (65°) or blue in OKLab, by 0.12 at the ends. |
-| Related colours | Hue rotation in OKLCH: complementary 180°, analogous ±30°, triadic 120° and 240° |
+| CMYK | The plain formula: black is 1 minus the strongest RGB channel, and each ink is what is still missing. No ICC profile, so it is an estimate. |
+| Related colours | Turns of the OKLCH hue: complementary 180°, split 150° and 210°, analogous ±30°, triadic 120° and 240°, square every 90°, tetradic 60°, 180° and 240°. The strongest and weakest RGB channel stay as they are, so a vivid colour gets vivid partners: yellow gets violet. The hue is within 1° for nearly every colour. |
+| Monochromatic | 5 steps from light to dark in the same hue, with the main colour as one of them |
 | Inverse | 255 minus each RGB channel, always labelled separately from complementary |
 | Greys | No hue rotation; show "No related hues for a neutral color" |
 | Out-of-range colours | Reduce chroma, keep lightness and hue, until the colour fits sRGB |
 | Contrast | WCAG 2 ratio. Pass or fail uses the unrounded value. Display cuts to 2 decimals and never rounds up. |
-| Auto-fix | Change OKLCH lightness, keep hue, reduce chroma only when needed. Check the final HEX, not the value before rounding. |
+| Auto adjust | Change OKLCH lightness as little as possible, keep hue, reduce chroma only when needed. Check the final HEX, not the value before rounding. When both colours have to change, the darker one moves toward black and the lighter one toward white, by the same share of the way. |
 | Nearest name | Smallest OKLab distance. Below 0.02 is "Almost exactly", below 0.045 is "Close to". |
 | Picking from an image | Reads one square, about 1/600 of the longer side, which is a single pixel in images under 900 pixels. Takes the colour that fills at least half of the square, or else the average. |
 | Image palette | Up to 6 colours that clearly differ, sorted by area. Each covers at least 0.4% of the image, and is really there at the place of its marker. Hue counts for more than shading. Smooth edges between two colours do not count. The same image always gives the same palette. |
@@ -281,7 +304,7 @@ Read in Apple's and WebKit's notes, not tested: images open in a worker from Saf
 1. `#777777` on white (4.478) fails AA for normal text. `#767676` (4.542) passes.
 2. Fixing `#70E6D2` text on white for 4.5 gives a colour that truly passes, currently `#008576`.
 3. Tints of `#0000FF` stay within 5° of its OKLCH hue, measured on the final HEX values.
-4. No auto-fix result labelled as passing is below its target, across 10,000 random pairs.
+4. Auto adjust reaches its goal for every pair, across 6,000 random pairs, and nothing labelled as clear is below its goal, across 10,000.
 5. `?c=70e6d2&utm_source=x` opens the right colour.
 6. Back and Forward restore the colours, not only the link.
 7. Every action works by keyboard, and the interface itself meets WCAG AA.
@@ -298,6 +321,9 @@ Read in Apple's and WebKit's notes, not tested: images open in a worker from Saf
 18. Picking adds no history entry, and the image is still open after a visit to another screen.
 19. An image opens offline.
 20. The colours being shown stay in a Windows contrast theme.
+21. Each palette turns the hue by the angles above, and shows its codes whole at 320 px with text at 200%.
+22. A copied CMYK code gives the same HEX back. Dragging one ink leaves the others in place.
+23. Going back to the Library returns to the same place, with all of its names.
 
 `npm test` checks the engine, and `npm run test:e2e` checks the screens in Chrome. Safari was checked by hand in the iPhone 17e simulator, in the browser and from the Home Screen. Firefox, a real phone and a real screen reader are not tested yet.
 
@@ -305,18 +331,19 @@ Read in Apple's and WebKit's notes, not tested: images open in a worker from Saf
 
 1. Engine and its tests
 2. Color screen
-3. Contrast screen
+3. Contrast screen, later redesigned around Auto adjust
 4. Export panel
 5. Offline support, phone and accessibility checks
 6. Safari on iPhone
 7. Library, and the glass interface
 8. Sliders, 50–950 scale, eyedropper mark and speed
 9. Image screen
+10. Colour theory palettes, CMYK and a larger Library
 
-All nine are done. Next is choosing a host.
+All ten are done. Next is choosing a host.
 
 ## 9. Sources and limits
 
 - Ideas come from a study of the ArtyClick color tools. No ArtyClick code, names or palettes are used, because its terms forbid copying them.
-- The 838 names are 141 from CSS and 697 from the [xkcd color survey](https://xkcd.com/color/rgb/), which is released under CC0. Rude names, brands, misspellings and repeats are left out.
+- The 2,240 names are 141 from CSS, 697 from the [xkcd color survey](https://xkcd.com/color/rgb/), released under CC0, and 1,402 from [color-names](https://github.com/meodai/color-names) by David Aerne, under the MIT licence. That licence asks for its notice in every copy, so `public/licenses.txt` has to stay in the app. Rude names, brands, misspellings and repeats are left out.
 - Colour values above were confirmed by the engine, which uses culori.

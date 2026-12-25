@@ -13,7 +13,7 @@ export function Choice<T extends string | number>({ legend, name, options, value
   const index = options.findIndex((option) => option.value === value)
   return (
     <fieldset className="@container min-w-0">
-      <legend className="mb-2 text-xs text-soft">{legend}</legend>
+      <legend className="mb-2 pl-3 text-xs text-soft">{legend}</legend>
       <div className="choice" style={{ '--count': options.length, '--index': index } as CSSProperties}>
         <span className="thumb" />
         {options.map((option) => (

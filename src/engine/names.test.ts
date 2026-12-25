@@ -7,7 +7,7 @@ describe('colour names', () => {
   it('are unique, however they are typed', () => {
     const typed = COLOR_NAMES.map(({ name }) => name.toLowerCase().replace(/[^a-z]/g, ''))
     expect(new Set(typed).size).toBe(COLOR_NAMES.length)
-    expect(COLOR_NAMES.length).toBeGreaterThan(800)
+    expect(COLOR_NAMES.length).toBeGreaterThan(2200)
   })
 
   it('all have a valid code and lead back to it', () => {
@@ -55,14 +55,16 @@ describe('nearestNames', () => {
   it('sorts by distance', () => {
     const matches = nearestNames('#3366CC', 10)
     expect(matches).toHaveLength(10)
-    expect(matches[0]!.color.name).toBe('Royal blue')
+    expect(matches.slice(0, 2).map((match) => match.color.name)).toEqual(['Savoy blue', 'Royal blue'])
     expect(matches.map((match) => match.distance)).toEqual(matches.map((match) => match.distance).toSorted((a, b) => a - b))
   })
 })
 
 describe('searchNames', () => {
   it('puts the best match first', () => {
-    expect(names('coral')).toEqual(['Coral', 'Coral pink', 'Light coral', 'Dark coral'])
+    expect(names('coral')).toEqual([
+      'Coral', 'Coral kiss', 'Coral pink', 'Coral paradise', 'Light coral', 'Island coral', 'Sun-kissed coral', 'Red coral', 'Dark coral',
+    ])
     expect(names('blue')[0]).toBe('Blue')
   })
 
@@ -70,6 +72,11 @@ describe('searchNames', () => {
     expect(names('blue dusty')).toContain('Dusty blue')
     expect(names('Dark GREY')[0]).toBe('Dark gray')
   })
+
+  it.each([
+    ['cafe noir', 'Café noir'], ['Café noir', 'Café noir'], ['CREME BRULEE', 'Crème brûlée'], ['jalapeno', 'Jalapeño'],
+    ["fool's gold", "Fool's gold"], ['fool’s gold', "Fool's gold"], ['fools gold', "Fool's gold"], ['sun kissed', 'Sun-kissed coral'],
+  ])('finds %s without its accents, apostrophes or hyphens', (typed, name) => expect(names(typed)).toContain(name))
 
   it('shows everything for an empty search and nothing for nonsense', () => {
     expect(names('  ')).toHaveLength(COLOR_NAMES.length)

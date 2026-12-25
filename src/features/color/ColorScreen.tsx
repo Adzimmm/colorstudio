@@ -2,14 +2,12 @@ import { useMemo } from 'react'
 import { Codes } from '../../components/Codes'
 import { Link } from '../../components/Link'
 import { Ramp } from '../../components/Ramp'
-import { Swatches } from '../../components/Swatches'
 import { CheckIcon, ChevronIcon, CrossIcon, WarnIcon } from '../../components/icons'
-import {
-  checkContrast, inverse, relatedColors, shades, tints, tones, type ContrastResult, type Hex,
-} from '../../engine'
+import { checkContrast, shades, tints, tones, type ContrastResult, type Hex } from '../../engine'
 import type { Commit } from '../../components/usePickerCommit'
 import { contrastUrl, DEFAULT_BACKGROUND } from '../../state/link'
 import { AdjustPanel } from './AdjustPanel'
+import { Harmonies } from './Harmonies'
 
 interface Props {
   hex: Hex
@@ -20,24 +18,7 @@ interface Props {
 
 export function ColorScreen({ hex, onPreview, onCommit }: Props) {
   const onUse = (next: Hex) => onCommit(next)
-  const view = useMemo(() => {
-    const related = relatedColors(hex)
-    return {
-      ramps: [['Tints', tints(hex)], ['Shades', shades(hex)], ['Tones', tones(hex)]] as const,
-      neutral: related === null,
-      related: [
-        // The soft hyphen only shows where the colours are too narrow for the whole word.
-        ...(related ? [{ label: 'Comple\u00ADmentary', hex: related.complementary }] : []),
-        { label: 'Inverse', hex: inverse(hex) },
-        ...(related
-          ? [
-              { label: 'Analogous −30°', hex: related.analogous[0] }, { label: 'Analogous +30°', hex: related.analogous[1] },
-              { label: 'Triadic 120°', hex: related.triadic[0] }, { label: 'Triadic 240°', hex: related.triadic[1] },
-            ]
-          : []),
-      ],
-    }
-  }, [hex])
+  const ramps = useMemo(() => [['Tints', tints(hex)], ['Shades', shades(hex)], ['Tones', tones(hex)]] as const, [hex])
 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[23.5rem_minmax(0,1fr)] lg:gap-x-12">
@@ -61,27 +42,25 @@ export function ColorScreen({ hex, onPreview, onCommit }: Props) {
       </div>
 
       <div className="min-w-0 space-y-6">
-        {view.ramps.map(([name, colors]) => <Ramp key={name} name={name} colors={colors} onUse={onUse} />)}
-        <section aria-labelledby="related" className="min-w-0 pt-3">
-          <h2 id="related" className="mb-3 font-semibold">Related colors</h2>
-          {view.neutral && <p className="mb-3 text-sm text-soft">No related hues for a neutral color</p>}
-          <Swatches items={view.related} onUse={(swatch) => onUse(swatch.hex)} />
-        </section>
+        {ramps.map(([name, colors]) => <Ramp key={name} name={name} colors={colors} onUse={onUse} />)}
+        <Harmonies hex={hex} onUse={onUse} />
       </div>
     </div>
   )
 }
 
 function describeContrast(result: ContrastResult): string {
-  if (result.aaa) return 'Pass AAA'
-  if (result.aa) return 'Pass AA'
+  if (result.aaa) return 'Very easy to read'
+  if (result.aa) return 'Easy to read'
   if (result.large) return 'Large text only'
-  return 'Fail'
+  return 'Hard to read'
 }
 
 function ContrastTile({ hex, background, name }: { hex: Hex; background: Hex; name: string }) {
   const result = checkContrast(hex, background)
   const Icon = result.aa ? CheckIcon : result.large ? WarnIcon : CrossIcon
+  // Body text needs 4.5:1. Headings, from 24 px, and icons need 3:1.
+  const uses = [['Body text', result.aa], ['Headings', result.large], ['Icons', result.large]] as const
   const tone = result.aa ? 'text-pass' : result.large ? 'text-warn' : 'text-fail'
   return (
     <li>
@@ -92,6 +71,16 @@ function ContrastTile({ hex, background, name }: { hex: Hex; background: Hex; na
         {name} <span className="font-normal text-soft tabular-nums">{result.label}:1</span>
       </p>
       <p className={`mt-0.5 flex items-center gap-1 text-sm font-medium ${tone}`}><Icon className="size-[1.1em]" />{describeContrast(result)}</p>
+      <ul aria-label={`${name}, good for`} className="mt-2 space-y-0.5 text-sm">
+        {uses.map(([use, works]) => {
+          const UseIcon = works ? CheckIcon : CrossIcon
+          return (
+            <li key={use} className={`flex items-center gap-1 ${works ? '' : 'text-soft'}`}>
+              <UseIcon className={`size-[1.1em] ${works ? 'text-pass' : 'text-fail'}`} /><span className="sr-only">{works ? 'Yes' : 'No'}: </span>{use}
+            </li>
+          )
+        })}
+      </ul>
     </li>
   )
 }
