@@ -23,13 +23,14 @@ export interface SliderSet<T> {
 
 export const percent = (value: number) => `${value}%`
 
+/** Hue, saturation and brightness as on the colour wheel, so that each of them moves its marker one way. */
 export const BASIC: SliderSet<Mix> = {
   read: readMix,
   mix: mixColor,
   sliders: [
     { key: 'hue', label: 'Hue', min: 0, max: 360, stops: 25, show: (value) => `${value}°` },
     { key: 'saturation', label: 'Saturation', min: 0, max: 100, stops: 7, show: percent },
-    { key: 'lightness', label: 'Lightness', min: 0, max: 100, stops: 11, show: percent },
+    { key: 'brightness', label: 'Brightness', min: 0, max: 100, stops: 11, show: percent },
     {
       key: 'temperature', label: 'Temperature', min: -100, max: 100, stops: 9,
       show: (value) => (value > 0 ? `+${value}` : `${value}`.replace('-', '−')),
@@ -73,7 +74,7 @@ export function Sliders<T extends Record<keyof T, number>>({ set, shown, hex, on
   if (!shown) return null
 
   return set.sliders.map(({ key, label, min, max, show, say }, i) => {
-    const value = Math.min(max, Math.round(state.values[key]))
+    const value = Math.round(state.values[key])
     return (
       <li key={label}>
         <label className="flex flex-wrap items-center gap-x-3 text-sm">

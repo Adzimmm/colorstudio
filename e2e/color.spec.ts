@@ -143,12 +143,23 @@ test('Back and Forward restore the colour', async ({ page }) => {
 
 const wheel = (page: Page) => page.locator('[data-wheel]')
 
-/** A place on the wheel: 0 degrees is at the top, and 1 is as far out as the marker goes. */
+const REACH = 14
+
+/** A place on the wheel: 0 degrees is at the right, and 90 at the top. A distance of 1 is as far out as the marker goes. */
 async function onWheel(page: Page, degrees: number, distance: number) {
   const box = (await wheel(page).boundingBox())!
   const angle = (degrees * Math.PI) / 180
-  const reach = (box.width / 2 - 14) * distance
-  return [box.x + box.width / 2 + reach * Math.sin(angle), box.y + box.height / 2 - reach * Math.cos(angle)] as const
+  const reach = (box.width / 2 - REACH) * distance
+  return [box.x + box.width / 2 + reach * Math.cos(angle), box.y + box.height / 2 - reach * Math.sin(angle)] as const
+}
+
+/** The marker is where `onWheel` would have it, within a pixel. */
+async function expectMarker(page: Page, degrees: number, distance: number) {
+  await expect(async () => {
+    const [x, y] = await onWheel(page, degrees, distance)
+    const box = (await wheel(page).locator('.marker').boundingBox())!
+    expect(Math.hypot(box.x + box.width / 2 - x, box.y + box.height / 2 - y)).toBeLessThan(1)
+  }).toPass({ timeout: 2000 })
 }
 
 test('the wheel changes hue and saturation live, and one drag adds one history entry', async ({ page }) => {
@@ -162,10 +173,11 @@ test('the wheel changes hue and saturation live, and one drag adds one history e
   await page.mouse.move(...await onWheel(page, 145, 0.5), { steps: 6 })
   await expect(slider(page, 'Hue')).toHaveValue(/^14[4-6]$/)
   await expect(slider(page, 'Saturation')).toHaveValue(/^(49|50|51)$/)
-  await expect(slider(page, 'Lightness')).toHaveValue('53')
+  await expect(slider(page, 'Brightness')).toHaveValue('80')
   // Outside the wheel it stays at the edge.
   await page.mouse.move(...await onWheel(page, 145, 2), { steps: 3 })
-  await expect(slider(page, 'Saturation')).toHaveValue(/^(99|100)$/)
+  await expect(slider(page, 'Saturation')).toHaveValue('100')
+  await expectMarker(page, 145, 1)
   expect(await page.evaluate(() => history.length)).toBe(before)
   await page.mouse.up()
   const code = (await heading(page).textContent())!
@@ -173,14 +185,65 @@ test('the wheel changes hue and saturation live, and one drag adds one history e
   expect(await page.evaluate(() => history.length)).toBe(before + 1)
   await page.goBack()
   await expect(heading(page)).toHaveText('#3366CC')
+  await expectMarker(page, 220, 0.75)
+})
+
+test('a press on the wheel gives the colour that is painted there', async ({ page }) => {
+  for (const start of ['3366cc', 'ff7f50', '000000']) {
+    await page.goto(`/?c=${start}`)
+    await wheel(page).scrollIntoViewIfNeeded()
+    for (const [degrees, distance] of [[10, 0.35], [75, 0.8], [130, 0.55], [200, 0.95], [265, 0.3], [320, 0.7]] as const) {
+      const [x, y] = await onWheel(page, degrees, distance)
+      const [left, top] = [Math.floor(x), Math.floor(y)]
+      // Out of the way first, because the marker covers a few pixels.
+      await page.mouse.click(...await onWheel(page, degrees + 180, 0.8))
+      const picture = await page.screenshot({ clip: { x: left, y: top, width: 1, height: 1 } })
+      const painted = await page.evaluate(async (data) => {
+        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+        const context = new OffscreenCanvas(1, 1).getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+      }, picture.toString('base64'))
+      await page.mouse.click(left + 0.5, top + 0.5)
+      const code = (await heading(page).textContent())!
+      const given = [1, 3, 5].map((i) => Number.parseInt(code.slice(i, i + 2), 16))
+      painted.forEach((value, i) => expect(Math.abs(value - given[i]!), `${code} at ${degrees}, painted ${painted}`).toBeLessThanOrEqual(4))
+    }
+  }
+})
+
+test('each slider moves the marker of the wheel one way', async ({ page }) => {
+  await page.goto('/?c=3366cc')
+  await expectMarker(page, 220, 0.75)
+  for (const hue of [0, 90, 310, 40]) {
+    await slider(page, 'Hue').fill(`${hue}`)
+    await expectMarker(page, hue, 0.75)
+  }
+  await slider(page, 'Saturation').fill('30')
+  await expectMarker(page, 40, 0.3)
+  // Black has no hue and no saturation, but the marker waits for the way back.
+  await slider(page, 'Brightness').fill('0')
+  await expect(heading(page)).toHaveText('#000000')
+  await expectMarker(page, 40, 0.3)
+  await slider(page, 'Brightness').fill('100')
+  await expectMarker(page, 40, 0.3)
+})
+
+test('the complementary colour is on the opposite side of the wheel', async ({ page }) => {
+  await page.goto('/?c=3366cc')
+  await expectMarker(page, 220, 0.75)
+  await page.getByRole('button', { name: 'Use #CC9933, Complementary', exact: true }).click()
+  await expect(heading(page)).toHaveText('#CC9933')
+  await expectMarker(page, 40, 0.75)
 })
 
 test('the wheel also finds a colour from black', async ({ page }) => {
   await page.goto('/?c=000000')
   await wheel(page).scrollIntoViewIfNeeded()
   await page.mouse.click(...await onWheel(page, 30, 1))
-  await expect(heading(page)).not.toHaveText('#000000')
   await expect(slider(page, 'Hue')).toHaveValue(/^(28|29|30|31|32)$/)
+  await expect(slider(page, 'Saturation')).toHaveValue(/^(99|100)$/)
+  await expect(slider(page, 'Brightness')).toHaveValue('40')
 })
 
 test('the circle in the field only shows the colour', async ({ page }) => {
@@ -195,8 +258,8 @@ const entries = (page: Page) => page.evaluate(() => history.length)
 test('dragging a slider changes the colour live, in one history entry', async ({ page }) => {
   await page.goto('/?c=3366cc')
   const before = await entries(page)
-  await slider(page, 'Lightness').scrollIntoViewIfNeeded()
-  const box = (await slider(page, 'Lightness').boundingBox())!
+  await slider(page, 'Brightness').scrollIntoViewIfNeeded()
+  const box = (await slider(page, 'Brightness').boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, { steps: 8 })
@@ -208,7 +271,7 @@ test('dragging a slider changes the colour live, in one history entry', async ({
   expect(await entries(page)).toBe(before + 1)
   await page.goBack()
   await expect(heading(page)).toHaveText('#3366CC')
-  await expect(slider(page, 'Lightness')).toHaveValue('53')
+  await expect(slider(page, 'Brightness')).toHaveValue('80')
 })
 
 test('sliders work by keyboard, with one history entry for a run of keys', async ({ page }) => {
@@ -233,10 +296,10 @@ test('sliders keep their place when the colour turns grey', async ({ page }) => 
   await slider(page, 'Saturation').focus()
   await page.keyboard.press('Home')
   await page.waitForTimeout(400)
-  await expect(slider(page, 'Hue')).toHaveValue('262')
+  await expect(slider(page, 'Hue')).toHaveValue('220')
   await page.keyboard.press('End')
   const hue = await slider(page, 'Hue').inputValue()
-  expect(hue).toBe('262')
+  expect(hue).toBe('220')
   await expect(heading(page)).not.toHaveText('#3366CC')
 })
 

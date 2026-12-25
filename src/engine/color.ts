@@ -36,7 +36,7 @@ function inSrgb(l: number, c: number, h: number): boolean {
 }
 
 /** The strongest chroma up to `limit` that sRGB can show. No sRGB colour goes above 0.33. */
-export function maxChroma(l: number, h: number, limit = 0.4): number {
+function maxChroma(l: number, h: number, limit = 0.4): number {
   if (inSrgb(l, limit, h)) return limit
   let low = 0
   let high = limit

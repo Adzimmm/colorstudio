@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { HARMONY_TURNS, HUE_WHEEL, inverse, isNeutral, monochromatic, relatedColors, toLch, type Harmony, type Hex } from './index'
+import {
+  fromHsb, HARMONY_TURNS, HUE_WHEEL, inverse, isNeutral, monochromatic, relatedColors, toHsb, toLch, type Harmony, type Hex,
+} from './index'
 
 const SAMPLES: Hex[] = ['#70E6D2', '#3366CC', '#FFFF00', '#0000FF', '#FF0000', '#0035FD', '#1A0033', '#F8C8DC', '#A8A29E']
 
@@ -12,33 +14,34 @@ const channels = (hex: Hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i,
 const apart = (a: number, b: number) => Math.abs(((a - b + 900) % 360) - 180)
 
 describe('harmonies', () => {
-  it('give the pairs that colour theory is known for', () => {
-    // Yellow and violet, blue and amber, red and cyan
-    expect(relatedColors('#FFFF00')?.complementary).toEqual(['#FFFF00', '#7300FF'])
-    expect(relatedColors('#0000FF')?.complementary).toEqual(['#0000FF', '#FFBF00'])
-    expect(relatedColors('#FF0000')?.complementary).toEqual(['#FF0000', '#00E5FF'])
+  it('give the pairs that are opposite on the colour wheel', () => {
+    // Yellow and blue, red and cyan, green and magenta
+    expect(relatedColors('#FFFF00')?.complementary).toEqual(['#FFFF00', '#0000FF'])
+    expect(relatedColors('#FF0000')?.complementary).toEqual(['#FF0000', '#00FFFF'])
+    expect(relatedColors('#00FF00')?.complementary).toEqual(['#00FF00', '#FF00FF'])
+    expect(relatedColors('#3366CC')?.complementary).toEqual(['#3366CC', '#CC9933'])
   })
 
   it('are complete palettes for #70E6D2', () => {
     expect(relatedColors('#70E6D2')).toEqual({
-      complementary: ['#70E6D2', '#E67097'],
-      split: ['#70E6D2', '#E670DB', '#E68270'],
-      analogous: ['#70E692', '#70E6D2', '#70D4E6'],
-      triadic: ['#70E6D2', '#A170E6', '#E6A670'],
-      square: ['#70E6D2', '#7088E6', '#E67097', '#E6C870'],
-      tetradic: ['#70E6D2', '#70B5E6', '#E67097', '#E6A670'],
+      complementary: ['#70E6D2', '#E67084'],
+      split: ['#70E6D2', '#E670BF', '#E69770'],
+      analogous: ['#70E697', '#70E6D2', '#70BFE6'],
+      triadic: ['#70E6D2', '#D270E6', '#E6D270'],
+      square: ['#70E6D2', '#9770E6', '#E67084', '#BFE670'],
+      tetradic: ['#70E6D2', '#7084E6', '#E67084', '#E6D270'],
     })
   })
 
   it.each(SAMPLES)('turn the hue of %s by the angles on the wheel', (hex) => {
-    const main = toLch(hex).h
+    const main = toHsb(hex).hue
     const related = relatedColors(hex)!
+    // Between two hues of the wheel that are 60 degrees apart, a weak colour has few codes to choose from.
+    const oneCode = 60 / (Math.max(...channels(hex)) - Math.min(...channels(hex)))
     for (const [name, turns] of Object.entries(HARMONY_TURNS) as [Harmony, readonly number[]][]) {
       expect(related[name], name).toHaveLength(turns.length)
       expect(related[name][(turns as number[]).indexOf(0)], name).toBe(hex)
-      // A colour this weak has few codes to choose from.
-      const least = toLch(hex).c < 0.02 ? 8 : 1.5
-      related[name].forEach((color, i) => expect(apart(toLch(color).h, main + turns[i]!), `${name} ${color}`).toBeLessThan(least))
+      related[name].forEach((color, i) => expect(apart(toHsb(color).hue, main + turns[i]!), `${name} ${color}`).toBeLessThan(oneCode))
     }
   })
 
@@ -83,16 +86,20 @@ describe('monochromatic', () => {
   })
 })
 
-it('inverse is not the complementary colour', () => {
+it('inverse also turns light into dark, which the complementary colour does not', () => {
   expect(inverse('#70E6D2')).toBe('#8F192D')
+  expect(relatedColors('#70E6D2')?.complementary[1]).toBe('#E67084')
+  // Halfway between light and dark they are the same.
+  expect(inverse('#3366CC')).toBe(relatedColors('#3366CC')?.complementary[1])
   expect(inverse('#FFFFFF')).toBe('#000000')
   expect(inverse('#7F7F7F')).toBe('#808080')
 })
 
-it('the hue wheel goes round once, equally light all the way', () => {
+it('the pale wheel has the hues of the colour wheel, equally light all the way', () => {
   expect(HUE_WHEEL).toHaveLength(24)
   HUE_WHEEL.forEach((color, i) => {
-    expect(apart(toLch(color).h, i * 15), color).toBeLessThan(2)
+    const pure = fromHsb({ hue: i * 15, saturation: 100, brightness: 100 })
+    expect(apart(toLch(color).h, toLch(pure).h), color).toBeLessThan(2)
     expect(Math.abs(toLch(color).l - 0.82), color).toBeLessThan(0.01)
   })
 })

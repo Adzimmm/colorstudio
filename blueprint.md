@@ -69,7 +69,7 @@ Desktop
 │ [ Basic | CMYK for print ]  │                                            │
 │ Hue         ━━━━━━●━━━━━    │                                            │
 │ Saturation  ━━━━━━━━●━━━    │                                            │
-│ Lightness   ━━━━━━━━━●━━    │ Related colors                             │
+│ Brightness  ━━━━━━━━━●━━    │ Related colors                             │
 │ Temperature ━━━━━━●━━━━━    │ ◯ Complementary      ◯ Split complementary │
 │                             │   ■■                   ■■■                 │
 │ HEX  RGB  HSL               │ ◯ Analogous          ◯ Triadic             │
@@ -84,11 +84,11 @@ Phone: one column in the same order. Input, coffee and the menu stay
 at the top. The tabs stay at the bottom.
 ```
 
-- **Color wheel:** above the sliders. Hue goes around and saturation goes outwards, at the lightness of the colour. One drag adds one history entry. Keyboards and screen readers use the sliders, which do the same.
-- **Adjust color:** Hue, Saturation, Lightness and Temperature. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour. **CMYK for print** swaps them for Cyan, Magenta, Yellow and Black.
+- **Color wheel:** above the sliders. It is the classic wheel, as in the Colors panel of macOS: white in the middle and pure colours at the edge, with red at the right and the other hues counterclockwise. It dims with the brightness of the colour, but never below 40%, so that black still offers colours. A press gives the colour that is painted there. One drag adds one history entry. Keyboards and screen readers use the sliders, which do the same.
+- **Adjust color:** Hue, Saturation, Brightness and Temperature. The first three belong to the wheel: hue moves its marker around, saturation moves it in and out, and brightness dims the wheel. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour. **CMYK for print** swaps them for Cyan, Magenta, Yellow and Black.
 - **Codes:** HEX, RGB, HSL, CMYK and OKLCH in one table. A note says that CMYK is an estimate, because printed colours depend on the printer and the paper.
 - **Related colors:** one card for each palette of colour theory. A small wheel shows where its colours sit, with the main colour as the large dot, and one sentence says what the palette is good for.
-- The input sits above the sliders, and on phones in the header. Its circle only shows the colour. On Contrast, the circle opens a panel with the same color wheel and a Lightness slider, below the field or above it where that has more room. It reads codes and names, and suggests up to five names with their colors while typing. For a code, these are the nearest names. A pressed suggestion applies at once; typed text waits for Enter or for leaving the field. A field that is left empty gets the code of the current color back.
+- The input sits above the sliders, and on phones in the header. Its circle only shows the colour. On Contrast, the circle opens a panel with the same color wheel and a Brightness slider, below the field or above it where that has more room. It reads codes and names, and suggests up to five names with their colors while typing. For a code, these are the nearest names. A pressed suggestion applies at once; typed text waits for Enter or for leaving the field. A field that is left empty gets the code of the current color back.
 - A press on the large code copies it, here and on Image. The copy sign shows beside it under the mouse, and always on touch screens. Enter takes the marked suggestion where the text itself is not a color.
 - The nearest name shows under the code, and opens that colour. The wording says how near it is: the name alone when exact, then "Almost exactly", "Close to" or "Nearest name:".
 - Click a code to copy it. Click a swatch to make it the main colour.
@@ -233,11 +233,11 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 | Shades | Toward black, stopping at OKLab lightness 0.25, or at 40% of the main colour's lightness if that is lower |
 | Tones | Toward a grey of equal lightness, stopping at 7/8 of the way |
 | Scale 50–950 | 11 steps. Lightness and strength follow the average of Tailwind's own colours. The main colour stays exact at the step nearest to its lightness, so `#70E6D2` is 300. No step is stronger than the main colour. A step number does not promise a contrast ratio. |
-| Sliders | Hue and Lightness are OKLCH. Saturation is the share of the strongest chroma sRGB can show there. Temperature moves the colour toward orange (65°) or blue in OKLab, by 0.12 at the ends. |
+| Color wheel and sliders | Hue, Saturation and Brightness are HSB. Where HEX rounds too much to tell, such as in black, the marker stays where it was. Temperature moves the colour toward orange (65°) or blue in OKLab, by 0.12 at the ends. |
 | CMYK | The plain formula: black is 1 minus the strongest RGB channel, and each ink is what is still missing. No ICC profile, so it is an estimate. |
-| Related colours | Turns of the OKLCH hue: complementary 180°, split 150° and 210°, analogous ±30°, triadic 120° and 240°, square every 90°, tetradic 60°, 180° and 240°. The strongest and weakest RGB channel stay as they are, so a vivid colour gets vivid partners: yellow gets violet. The hue is within 1° for nearly every colour. |
+| Related colours | Turns on the same colour wheel: complementary 180°, split 150° and 210°, analogous ±30°, triadic 120° and 240°, square every 90°, tetradic 60°, 180° and 240°. Saturation and brightness stay as they are, so a vivid colour gets vivid partners: yellow gets blue, and `#3366CC` gets `#CC9933`. |
 | Monochromatic | 5 steps from light to dark in the same hue, with the main colour as one of them |
-| Inverse | 255 minus each RGB channel, always labelled separately from complementary |
+| Inverse | 255 minus each RGB channel, always labelled separately from complementary. It also turns light into dark, so the two are only the same for colours in between, such as `#3366CC`. |
 | Greys | No hue rotation; show "No related hues for a neutral color" |
 | Out-of-range colours | Reduce chroma, keep lightness and hue, until the colour fits sRGB |
 | Contrast | WCAG 2 ratio. Pass or fail uses the unrounded value. Display cuts to 2 decimals and never rounds up. |
@@ -334,6 +334,7 @@ Read in Apple's and WebKit's notes, not tested: images open in a worker from Saf
 21. Each palette turns the hue by the angles above, and shows its codes whole at 320 px with text at 200%.
 22. A copied CMYK code gives the same HEX back. Dragging one ink leaves the others in place.
 23. Going back to the Library returns to the same place, with all of its names.
+24. A press on the color wheel gives the colour that is painted there. The complementary colour is on the opposite side, and the Hue slider moves the marker in a circle.
 
 `npm test` checks the engine, and `npm run test:e2e` checks the screens in Chrome. Safari was checked by hand in the iPhone 17e simulator, in the browser and from the Home Screen. Firefox, a real phone and a real screen reader are not tested yet.
 

@@ -1,8 +1,8 @@
-import { converter } from 'culori'
 import { fromLch, isNeutral, toLch, type Hex } from './color'
+import { fromHsb, toHsb } from './hsb'
 
 /**
- * The classic colour harmonies, as degrees to turn from the main colour on the hue wheel.
+ * The classic colour harmonies, as degrees to turn from the main colour on the colour wheel.
  * 0 is the main colour itself, so each harmony is a complete palette.
  */
 export const HARMONY_TURNS = {
@@ -19,68 +19,17 @@ export type Harmony = keyof typeof HARMONY_TURNS
 
 export type RelatedColors = Record<Harmony, Hex[]>
 
-type Channels = readonly [red: number, green: number, blue: number]
-
-const toOklch = converter('oklch')
-const hueOf = ([r, g, b]: Channels) => toOklch({ mode: 'rgb', r: r / 255, g: g / 255, b: b / 255 }).h ?? 0
-
 /**
- * Turns the hue in OKLCH, where equal angles look equally different. The strongest and the weakest of red, green
- * and blue stay as they are, which keeps the share of black and white in the colour. Keeping the lightness instead
- * would make the opposite of yellow nearly white, and the opposite of blue a dull brown.
- */
-function turner(hex: Hex): (degrees: number) => Hex {
-  const code = Number.parseInt(hex.slice(1), 16)
-  const own: Channels = [code >> 16, (code >> 8) & 255, code & 255]
-  const strong = Math.max(...own)
-  const span = strong - Math.min(...own)
-
-  // The colours that share these two channels form a circle, which starts at red. Each step changes one channel by 1.
-  const at = (step: number): Channels => {
-    const channel = (offset: number) => {
-      const side = (offset + step / span) % 6
-      return Math.round(strong - span * Math.max(0, Math.min(side, 4 - side, 1)))
-    }
-    return [channel(5), channel(3), channel(1)]
-  }
-  const red = hueOf(at(0))
-  /** Degrees past red. They rise with every step. */
-  const past = (hue: number) => (hue - red + 720) % 360
-  const main = hueOf(own)
-
-  return (degrees) => {
-    const target = past(main + degrees)
-    let low = 0
-    let high = 6 * span
-    while (high - low > 1) {
-      const middle = (low + high) >> 1
-      if (past(hueOf(at(middle))) <= target) low = middle
-      else high = middle
-    }
-    const miss = (step: number) => Math.abs(((past(hueOf(at(step))) - target + 540) % 360) - 180)
-    const [r, g, b] = at(miss(low) <= miss(high) ? low : high)
-    return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0').toUpperCase()}`
-  }
-}
-
-/**
- * Returns null for colours without a hue to turn: the neutral ones, and 11 that are almost black, such as `#010102`.
+ * Returns null for colours without a hue to turn: the neutral ones, and 18 that are almost black, such as `#010102`.
  * Those are so few steps from black that two colours of one harmony would be the same.
  */
 export function relatedColors(hex: Hex): RelatedColors | null {
   if (isNeutral(hex)) return null
-  const turn = turner(hex)
-  // Harmonies share some of their colours.
-  const turned = new Map<number, Hex>([[0, hex]])
-  const colorAt = (degrees: number) => {
-    const color = turned.get(degrees) ?? turn(degrees)
-    turned.set(degrees, color)
-    return color
-  }
-
+  // Only the hue turns, so the share of black and white in the colour stays, and a vivid colour gets vivid partners.
+  const own = toHsb(hex)
   const related = {} as RelatedColors
   for (const [name, turns] of Object.entries(HARMONY_TURNS) as [Harmony, readonly number[]][]) {
-    const colors = turns.map(colorAt)
+    const colors = turns.map((degrees) => fromHsb({ ...own, hue: own.hue + degrees }))
     if (new Set(colors).size < colors.length) return null
     related[name] = colors
   }
@@ -112,12 +61,13 @@ export function monochromatic(hex: Hex): Hex[] {
 }
 
 /**
- * The hue wheel, as colours at equal angles from 0°. Pale, so that only the user's own colours are strong,
- * and the same for every colour, so that it works like a map.
+ * The edge of the colour wheel, as colours at equal angles from red. Pale and equally light, so that only the user's
+ * own colours are strong, and the same for every colour, so that it works like a map.
  */
-export const HUE_WHEEL: readonly Hex[] = Array.from({ length: 24 }, (_, i) => fromLch({ l: 0.82, c: 0.1, h: i * 15 }))
+export const HUE_WHEEL: readonly Hex[] = Array.from({ length: 24 }, (_, i) =>
+  fromLch({ l: 0.82, c: 0.1, h: toLch(fromHsb({ hue: i * 15, saturation: 100, brightness: 100 })).h }))
 
-/** 255 minus each RGB channel. This is not the complementary colour. */
+/** 255 minus each RGB channel. Unlike the complementary colour, this also turns light into dark. */
 export function inverse(hex: Hex): Hex {
   const value = 0xffffff - Number.parseInt(hex.slice(1), 16)
   return `#${value.toString(16).padStart(6, '0').toUpperCase()}`

@@ -4,8 +4,8 @@ import { ColorWheel } from './ColorWheel'
 import { BASIC, Sliders, type SliderSet } from './Sliders'
 import { useSliderCommit, type Commit } from './useSliderCommit'
 
-/** The wheel has the other two. */
-const LIGHTNESS: SliderSet<Mix> = { ...BASIC, sliders: BASIC.sliders.filter(({ key }) => key === 'lightness') }
+/** The wheel has the others. */
+const BRIGHTNESS: SliderSet<Mix> = { ...BASIC, sliders: BASIC.sliders.filter(({ key }) => key === 'brightness') }
 
 /** Between the panel and the field, and between the panel and the edges of the window. */
 const GAP = 12
@@ -52,7 +52,7 @@ export function WheelButton({ label, hex, onPreview, onCommit }: Props) {
         <p className="mb-4 flex justify-between gap-3 text-sm font-semibold">{label}<span className="font-medium text-soft tabular-nums">{hex}</span></p>
         <ColorWheel hex={hex} onPreview={onPreview} onCommit={onCommit} />
         <ul ref={group} className="@container mt-3">
-          <Sliders set={LIGHTNESS} shown hex={hex} onMove={(next) => {
+          <Sliders set={BRIGHTNESS} shown hex={hex} onMove={(next) => {
             latest.current = next
             onPreview(next)
           }} />

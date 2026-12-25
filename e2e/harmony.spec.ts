@@ -11,18 +11,18 @@ test('shows the palettes of colour theory, and uses a colour from one', async ({
   await expect(palettes(page)).toHaveText([
     'Complementary', 'Split complementary', 'Analogous', 'Triadic', 'Square', 'Tetradic', 'Monochromatic', 'Inverse',
   ])
-  await expect(use(page, '#339DCC, Analogous 1 of 3')).toBeVisible()
-  await expect(use(page, '#6933CC, Analogous 3 of 3')).toBeVisible()
+  await expect(use(page, '#33B3CC, Analogous 1 of 3')).toBeVisible()
+  await expect(use(page, '#4D33CC, Analogous 3 of 3')).toBeVisible()
 
   const before = await entries(page)
-  await use(page, '#CC9B33, Complementary').click()
-  await expect(heading(page)).toHaveText('#CC9B33')
-  await expect(page).toHaveURL('/?c=cc9b33')
+  await use(page, '#CC9933, Complementary').click()
+  await expect(heading(page)).toHaveText('#CC9933')
+  await expect(page).toHaveURL('/?c=cc9933')
   expect(await entries(page)).toBe(before + 1)
   // The opposite of the opposite is the first colour again, give or take one step.
   await expect(use(page, '#3366CC, Complementary')).toBeVisible()
   await page.goBack()
-  await expect(use(page, '#CC9B33, Complementary')).toBeVisible()
+  await expect(use(page, '#CC9933, Complementary')).toBeVisible()
 })
 
 test('marks the main colour in each palette, where it cannot be pressed', async ({ page }) => {
@@ -34,16 +34,16 @@ test('marks the main colour in each palette, where it cannot be pressed', async 
 test('copies the code of a related colour', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/?c=ffff00')
-  await section(page).getByRole('button', { name: 'Copy #7300FF' }).first().click()
-  await expect(page.getByText('Copied #7300FF')).toBeAttached()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('#7300FF')
+  await section(page).getByRole('button', { name: 'Copy #0000FF' }).first().click()
+  await expect(page.getByText('Copied #0000FF')).toBeAttached()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('#0000FF')
   await expect(heading(page)).toHaveText('#FFFF00')
 })
 
 test('follows a slider while it is dragged', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1400 })
   await page.goto('/?c=3366cc')
-  const box = (await page.getByRole('slider', { name: 'Lightness' }).boundingBox())!
+  const box = (await page.getByRole('slider', { name: 'Brightness' }).boundingBox())!
   const middle = box.y + box.height / 2
   await page.mouse.move(box.x + box.width / 2, middle)
   await page.mouse.down()

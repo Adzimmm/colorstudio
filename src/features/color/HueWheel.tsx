@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { hueRing } from '../../components/hueRing'
 import { HARMONY_TURNS, HUE_WHEEL, type Harmony, type Hex } from '../../engine'
 
 // In the drawing, 0, 0 is the middle of the wheel and 50 is the edge of the picture.
@@ -13,10 +14,10 @@ interface Dot {
   r: number
 }
 
-/** Hue 0 is at the top and the others follow clockwise, as in a CSS conic gradient. */
+/** Hue 0 is at the right and the others follow counterclockwise, as on the large wheel. */
 function dotAt(degrees: number): Dot {
   const angle = (degrees * Math.PI) / 180
-  return { x: RADIUS * Math.sin(angle), y: -RADIUS * Math.cos(angle), r: degrees === 0 ? MAIN_DOT : DOT }
+  return { x: RADIUS * Math.cos(angle), y: -RADIUS * Math.sin(angle), r: degrees === 0 ? MAIN_DOT : DOT }
 }
 
 const point = ({ x, y }: Dot) => `${x.toFixed(2)} ${y.toFixed(2)}`
@@ -49,7 +50,7 @@ function polygon(harmony: Harmony): Picture {
 /** An arc along the wheel, with the slice it cuts from it. */
 function slice(harmony: Harmony): Picture {
   const dots = HARMONY_TURNS[harmony].map(dotAt)
-  const arc = `M${point(dots[0]!)}A${RADIUS} ${RADIUS} 0 0 1 ${point(dots.at(-1)!)}`
+  const arc = `M${point(dots[0]!)}A${RADIUS} ${RADIUS} 0 0 0 ${point(dots.at(-1)!)}`
   return picture(dots, (
     <>
       <path d={`${arc}L0 0Z`} className="fill-black/5" />
@@ -60,8 +61,8 @@ function slice(harmony: Harmony): Picture {
 
 /** One hue is one direction: the main colour is on the wheel, and the other four are on the way to the middle. */
 function spoke(): Picture {
-  const dots = [dotAt(0), ...[-27, -18, -9, 0].map((y) => ({ x: 0, y, r: SMALL_DOT }))]
-  return picture(dots, <path d={`M${point(dots[0]!)}V0`} className="stroke-current" strokeWidth="1.6" />)
+  const dots = [dotAt(0), ...[27, 18, 9, 0].map((x) => ({ x, y: 0, r: SMALL_DOT }))]
+  return picture(dots, <path d={`M${point(dots[0]!)}H0`} className="stroke-current" strokeWidth="1.6" />)
 }
 
 const PICTURES: Record<Harmony | 'monochromatic', Picture> = {
@@ -76,12 +77,12 @@ const PICTURES: Record<Harmony | 'monochromatic', Picture> = {
 
 const RING = (
   <div className="absolute inset-[4.5%] rounded-full [mask:radial-gradient(closest-side,#0000_calc(100%-7.2px),#000_calc(100%-6.4px))]"
-    style={{ background: `conic-gradient(${[...HUE_WHEEL, HUE_WHEEL[0]].join(', ')})` }} />
+    style={{ background: hueRing(HUE_WHEEL) }} />
 )
 
 interface Props {
   harmony: Harmony | 'monochromatic'
-  /** The hue of the main colour in degrees. */
+  /** The place of the main colour on the wheel, in degrees. */
   hue: number
   /** The main colour first for `monochromatic`, and in the order of `HARMONY_TURNS` for the others. */
   colors: readonly Hex[]
@@ -94,7 +95,7 @@ export function HueWheel({ harmony, hue, colors }: Props) {
     <div aria-hidden="true" className="relative size-24 shrink-0">
       {RING}
       <svg viewBox="-50 -50 100 100" className="relative size-full overflow-visible">
-        <g transform={`rotate(${hue.toFixed(2)})`}>
+        <g transform={`rotate(${(-hue).toFixed(2)})`}>
           {frame}
           {dots.map(({ x, y, r }, i) => <circle key={i} cx={x} cy={y} r={r * 0.72} fill={colors[i]} />)}
         </g>

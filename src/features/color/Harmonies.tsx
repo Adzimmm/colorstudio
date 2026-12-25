@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { useCopy } from '../../components/copy'
-import { inverse, monochromatic, relatedColors, toLch, type Harmony, type Hex } from '../../engine'
+import { inverse, monochromatic, relatedColors, toHsb, toLch, type Harmony, type Hex } from '../../engine'
 import { HueWheel } from './HueWheel'
 import { useWhileSeen } from './useWhileSeen'
 
@@ -39,13 +39,13 @@ export function Harmonies({ hex, onUse }: Props) {
 const Palettes = memo(function Palettes({ hex, onUse }: Props) {
   const related = relatedColors(hex)
   const mono = monochromatic(hex)
-  const hue = toLch(hex).h
+  const { hue } = toHsb(hex)
   return (
     <>
       <p className="mt-0.5 mb-3 text-sm text-soft">
         {related
           ? 'Colors that go well together, by where they sit on the color wheel. The large dot is your color.'
-          : 'No related hues for a neutral color. Black, white and gray are not on the color wheel.'}
+          : 'No related hues for a neutral color. Black, white and gray sit in the middle of the color wheel.'}
       </p>
       <ul className="grid grid-cols-1 gap-3 @min-[34rem]:grid-cols-2">
         {related && HARMONIES.map(({ id, name, about }) => (
@@ -142,7 +142,7 @@ function Code({ hex }: { hex: Hex }) {
 function Inverse({ hex, onUse }: Props) {
   return (
     <div className="@container mt-5 px-4">
-      <About name="Inverse" about="Your color as a photo negative: 255 minus each RGB value. Not the same as complementary."
+      <About name="Inverse" about="Your color as a photo negative: 255 minus each RGB value. Unlike complementary, it turns light colors dark."
         picture={
           <div className="w-24 shrink-0 text-xs">
             <button type="button" title={`Use ${hex}`} aria-label={`Use ${hex}, Inverse`} onClick={() => onUse(hex)}

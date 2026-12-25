@@ -140,11 +140,12 @@ describe('sliders', () => {
     }
   })
 
-  it('end at grey, black and white', () => {
+  it('end at grey, the pure hue, black and the full colour', () => {
     const mix = readMix('#3366CC')
-    expect(toLch(mixColor({ ...mix, saturation: 0 })).c).toBeLessThan(0.005)
-    expect(mixColor({ ...mix, lightness: 0 })).toBe('#000000')
-    expect(mixColor({ ...mix, lightness: 100 })).toBe('#FFFFFF')
+    expect(mixColor({ ...mix, saturation: 0 })).toBe('#CCCCCC')
+    expect(mixColor({ ...mix, saturation: 100 })).toBe('#0044CC')
+    expect(mixColor({ ...mix, brightness: 0 })).toBe('#000000')
+    expect(mixColor({ ...mix, brightness: 100 })).toBe('#4080FF')
   })
 })
 

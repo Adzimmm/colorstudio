@@ -1,13 +1,15 @@
 import { useMemo, useRef, useState, type PointerEvent } from 'react'
-import { mixColor, readMix, type Hex, type Mix } from '../engine'
+import { fromHsb, toHsb, toHsbNear, type Hex, type Hsb } from '../engine'
+import { hueRing } from './hueRing'
 import type { Commit } from './useSliderCommit'
 
-const STOPS = 36
+/** Between two of these, red, green and blue change in a straight line, so the gradient of the browser is exact. */
+const HUES = [0, 60, 120, 180, 240, 300]
 /** From the edge of the wheel to where the marker stops, so that it never hangs over the edge. */
 const MARGIN = 14
 
-/** Black and white have only one colour each, so for them the wheel shows the nearest lightness that has more. */
-const usable = (lightness: number) => Math.min(94, Math.max(28, lightness))
+/** With less than this, the wheel would look black all over. */
+const usable = (brightness: number) => Math.max(40, brightness)
 
 interface Props {
   hex: Hex
@@ -17,37 +19,36 @@ interface Props {
 }
 
 /**
- * Hue goes around, as on the wheels of the related colours, and saturation goes from the middle to the edge.
- * For the mouse and for fingers: keyboards and screen readers have the sliders for Hue and Saturation, which do the same.
+ * The classic wheel, as in the Colors panel of macOS: hue goes around, and saturation goes from the middle to the edge.
+ * It is as bright as the colour itself, so a press gives exactly what the wheel shows there.
+ * For the mouse and for fingers only. Keyboards and screen readers have the sliders and the text field.
  */
 export function ColorWheel({ hex, onPreview, onCommit }: Props) {
   // Kept apart from the colour, because HEX rounds, and the middle of the wheel has no hue to read back.
-  const [state, setState] = useState(() => ({ hex, mix: readMix(hex) }))
-  if (state.hex !== hex) setState({ hex, mix: readMix(hex) })
+  const [state, setState] = useState(() => ({ hex, spot: toHsb(hex) }))
+  if (state.hex !== hex) setState({ hex, spot: toHsbNear(hex, state.spot) })
   /** The colour before and after the drag that is going on. */
   const drag = useRef<{ from: Hex; to: Hex } | null>(null)
 
-  const lightness = Math.round(usable(state.mix.lightness))
+  const brightness = usable(state.spot.brightness)
   const background = useMemo(() => {
-    const at = (hue: number, saturation: number) => mixColor({ hue, saturation, lightness, temperature: 0 })
-    const edge = Array.from({ length: STOPS + 1 }, (_, i) => at((i / STOPS) * 360, 100))
-    const middle = at(0, 0)
-    return `radial-gradient(closest-side, ${middle}, ${middle}00 calc(100% - ${MARGIN}px)), conic-gradient(${edge.join(', ')})`
-  }, [lightness])
+    const middle = fromHsb({ hue: 0, saturation: 0, brightness })
+    const edge = HUES.map((hue) => fromHsb({ hue, saturation: 100, brightness }))
+    return `radial-gradient(closest-side, ${middle}, ${middle}00 calc(100% - ${MARGIN}px)), ${hueRing(edge)}`
+  }, [brightness])
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     const x = event.clientX - box.left - box.width / 2
     const y = event.clientY - box.top - box.height / 2
-    const mix: Mix = {
-      hue: ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360,
+    const spot: Hsb = {
+      hue: ((Math.atan2(-y, x) * 180) / Math.PI + 360) % 360,
       saturation: Math.min(100, (Math.hypot(x, y) / (box.width / 2 - MARGIN)) * 100),
-      lightness: usable(state.mix.lightness),
-      temperature: 0,
+      brightness,
     }
-    const next = mixColor(mix)
+    const next = fromHsb(spot)
     drag.current!.to = next
-    setState({ hex: next, mix })
+    setState({ hex: next, spot })
     onPreview(next)
   }
 
@@ -57,9 +58,8 @@ export function ColorWheel({ hex, onPreview, onCommit }: Props) {
     drag.current = null
   }
 
-  const angle = (state.mix.hue * Math.PI) / 180
-  const distance = Math.min(100, state.mix.saturation) / 100
-  const place = (part: number) => `calc(50% + (50% - ${MARGIN}px) * ${(part * distance).toFixed(4)})`
+  const angle = (state.spot.hue * Math.PI) / 180
+  const place = (part: number) => `calc(50% + (50% - ${MARGIN}px) * ${((part * state.spot.saturation) / 100).toFixed(4)})`
 
   return (
     <div data-wheel aria-hidden="true" style={{ background }}
@@ -74,7 +74,7 @@ export function ColorWheel({ hex, onPreview, onCommit }: Props) {
         if (drag.current && event.isPrimary) pick(event)
       }}
       onPointerUp={finish} onPointerCancel={finish}>
-      <span className="marker" style={{ left: place(Math.sin(angle)), top: place(-Math.cos(angle)), background: hex }} />
+      <span className="marker" style={{ left: place(Math.cos(angle)), top: place(-Math.sin(angle)), background: hex }} />
     </div>
   )
 }
