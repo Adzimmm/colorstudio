@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Codes } from '../../components/Codes'
 import { Link } from '../../components/Link'
 import { Ramp } from '../../components/Ramp'
@@ -11,18 +11,21 @@ import { Harmonies } from './Harmonies'
 
 interface Props {
   hex: Hex
+  /** The input for the colour, when it is not in the header. */
+  field: ReactNode
   /** Called while a slider is being dragged. */
   onPreview: (hex: Hex) => void
   onCommit: Commit
 }
 
-export function ColorScreen({ hex, onPreview, onCommit }: Props) {
+export function ColorScreen({ hex, field, onPreview, onCommit }: Props) {
   const onUse = (next: Hex) => onCommit(next)
   const ramps = useMemo(() => [['Tints', tints(hex)], ['Shades', shades(hex)], ['Tones', tones(hex)]] as const, [hex])
 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[23.5rem_minmax(0,1fr)] lg:gap-x-12">
       <div className="grid min-w-0 grid-cols-1 content-start gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-1">
+        {field && <div className="min-w-0 md:col-span-2 lg:col-span-1">{field}</div>}
         <AdjustPanel hex={hex} onPreview={onPreview} onCommit={onCommit} />
 
         <div className="self-start md:max-lg:mt-8.5"><Codes hex={hex} /></div>

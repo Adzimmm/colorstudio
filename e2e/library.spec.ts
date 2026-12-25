@@ -10,6 +10,8 @@ test('lists every name by family', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(10)
   await expect(page.getByText('2,240 names', { exact: true })).toBeVisible()
   await expect(tiles(page)).toHaveCount(2240)
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Export' })).toBeHidden()
 })
 

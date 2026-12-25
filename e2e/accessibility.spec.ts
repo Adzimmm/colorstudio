@@ -64,6 +64,7 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['pho
 
     test('Export', async ({ page }) => {
       await page.goto('/')
+      await page.getByRole('button', { name: 'Menu' }).click()
       await page.getByRole('button', { name: 'Export' }).click()
       await check(page, ['[data-sample]'])
     })
@@ -125,6 +126,7 @@ test.describe('text at 200% on a 320 px phone', () => {
       await open(page, path)
       const field = page.locator('input[type=text]').first()
       expect(await field.evaluate((element) => element.scrollWidth <= element.clientWidth), 'shows the whole code').toBe(true)
+      await page.getByRole('button', { name: 'Menu' }).click()
       await page.getByRole('button', { name: 'Export', exact: true }).click()
       const dialog = page.getByRole('dialog')
       expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)

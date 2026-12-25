@@ -22,6 +22,12 @@ export const DropperIcon = (props: Props) => (
     </g>
   </Icon>
 )
+export const CupIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="M4.75 9h11.5v5.250a4.500 4.500 0 0 1-4.500 4.500h-2.500a4.500 4.500 0 0 1-4.500-4.500z" />
+    <path d="M16.250 10.500h1.250a2.500 2.500 0 0 1 0 5h-1.400M8.500 3.750v2M12.500 3.750v2" />
+  </Icon>
+)
 export const DropIcon = ({ filled, ...props }: TabProps) => (
   <Icon {...props} fill={filled ? 'currentColor' : 'none'}><path d="M12 3.25s6.25 6.4 6.25 10.9a6.25 6.25 0 0 1-12.5 0c0-4.500 6.250-10.900 6.250-10.900z" /></Icon>
 )
@@ -50,9 +56,10 @@ export const BookIcon = ({ filled, ...props }: TabProps) => filled ? (
 ) : (
   <Icon {...props}><path d="M18.250 16.250V3.750H7.250a2 2 0 0 0-2 2v12.500a2 2 0 0 0 2 2h11v-4h-11a2 2 0 0 0-2 2" /></Icon>
 )
-export const ShareIcon = (props: Props) => (
-  <Icon {...props}><path d="M12 14.250V3.250M8.250 6.750 12 3.250l3.750 3.500M8.250 9.750H7a2 2 0 0 0-2 2v6.750a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.750a2 2 0 0 0-2-2h-1.250" /></Icon>
+export const LinkIcon = (props: Props) => (
+  <Icon {...props}><path d="M10 14a4 4 0 0 0 5.660 0l3.200-3.200a4 4 0 0 0-5.660-5.660L12 6.350M14 10a4 4 0 0 0-5.660 0l-3.200 3.200a4 4 0 0 0 5.660 5.660L12 17.650" /></Icon>
 )
+export const MenuIcon = (props: Props) => <Icon {...props}><path d="M4.500 7h15M4.500 12h15M4.500 17h15" /></Icon>
 export const CodeIcon = (props: Props) => <Icon {...props}><path d="M7.750 7.500 3.250 12l4.500 4.500M16.250 7.500l4.500 4.500-4.500 4.500M13.750 5l-3.500 14" /></Icon>
 export const CopyIcon = (props: Props) => (
   <Icon {...props}><rect x="8.750" y="8.750" width="11" height="11" rx="2.750" /><path d="M15.250 8.750V7A2.750 2.750 0 0 0 12.500 4.250H7A2.750 2.750 0 0 0 4.250 7v5.500A2.750 2.750 0 0 0 7 15.250h1.750" /></Icon>

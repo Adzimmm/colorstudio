@@ -28,7 +28,7 @@ export function ExportPanel({ groups, topColor, onClose }: Props) {
     element.showModal()
     // Otherwise it goes to the Close button, which Safari then shows with a focus ring even after a tap.
     title.current!.focus()
-    // Closing before React removes the element returns focus to the Export button.
+    // Closing before React removes the element returns focus to the menu button.
     return () => element.close()
   }, [])
 

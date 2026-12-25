@@ -158,6 +158,25 @@
     --shadow: 0 2px 10px;
   }
 
+  /* Below the header, in line with its right end. Solid, because it floats over any colour. */
+  .header-menu {
+    inset: calc(var(--header) + 4px) max(16px, (100% - 72rem) / 2 + 24px) auto auto;
+    margin: 0;
+    width: min(12rem, 100% - 32px);
+    padding: 6px;
+    /* The header itself lets presses through to the page. */
+    pointer-events: auto;
+    border: 0.5px solid rgb(0 0 0 / 0.12);
+    border-radius: 18px;
+    background: white;
+    color: var(--color-ink);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
+
+    @media (width >= 40rem) {
+      right: max(24px, (100% - 72rem) / 2 + 24px);
+    }
+  }
+
   /* A larger pane is thicker and hides more, so the text on it stays easy to read. */
   .export-panel,
   .drop-notice {

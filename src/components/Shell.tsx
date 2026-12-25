@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 import { labelOn, type Hex } from '../engine'
 import { ExportPanel } from '../features/export/ExportPanel'
 import type { TokenGroup } from '../features/export/tokens'
@@ -6,7 +6,7 @@ import { colorUrl, contrastUrl, DEFAULT_BACKGROUND, imageUrl, libraryUrl, type S
 import { Link } from './Link'
 import { useCopy } from './copy'
 import { refract } from './glass'
-import { BookIcon, CodeIcon, ContrastIcon, DropIcon, DropperIcon, ImageIcon, ShareIcon } from './icons'
+import { BookIcon, CodeIcon, ContrastIcon, CupIcon, DropIcon, DropperIcon, ImageIcon, LinkIcon, MenuIcon } from './icons'
 
 interface Props {
   screen: Screen
@@ -32,6 +32,7 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, tokens, he
   const copy = useCopy()
   const [exporting, setExporting] = useState(false)
   const header = useRef<HTMLElement>(null)
+  const menuId = useId()
   const heroBox = useRef<HTMLDivElement>(null)
   const sheetBox = useRef<HTMLDivElement>(null)
   /** Where the top edge of the white sheet is, compared with the header. */
@@ -95,8 +96,19 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, tokens, he
           </div>
           {field && <div className="pointer-events-auto flex min-w-0 flex-[1_1_11rem] sm:max-w-xs">{field}</div>}
           <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
-            <Action label="Share" icon={<ShareIcon className="size-[1.35em]" />} onClick={() => copy(location.origin + shareUrl, 'Link copied')} />
-            {tokens && <Action label="Export" icon={<CodeIcon className="size-[1.35em]" />} opensDialog onClick={() => setExporting(true)} />}
+            {/* A plain link, so nothing from Ko-fi loads or counts visitors here. */}
+            <a href="https://ko-fi.com/adzimmm" target="_blank" rel="noreferrer" title="Buy me a coffee" aria-label="Buy me a coffee" className={ACTION}>
+              <CupIcon className="size-[1.35em]" />
+              <span className="hidden xl:inline">Buy me a coffee</span>
+            </a>
+            <button type="button" title="Menu" popoverTarget={menuId} className={ACTION}>
+              <MenuIcon className="size-[1.35em]" /><span className="sr-only">Menu</span>
+            </button>
+          </div>
+          {/* The browser opens and closes it, also with Escape or a press elsewhere, and returns the focus. */}
+          <div id={menuId} popover="auto" className="header-menu">
+            {tokens && <MenuItem label="Export" icon={<CodeIcon />} opensDialog onClick={() => setExporting(true)} />}
+            <MenuItem label="Copy link" icon={<LinkIcon />} onClick={() => copy(location.origin + shareUrl, 'Link copied')} />
           </div>
         </div>
       </header>
@@ -111,11 +123,11 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, tokens, he
               <div className="mx-auto max-w-6xl px-4 pt-(--header) pb-8 sm:px-6">{hero.content}</div>
             </div>
             <div ref={sheetBox} className="sheet relative z-10 -mt-8 grow rounded-t-[32px] bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_-6px_24px_rgb(0_0_0/0.06)]">
-              <div className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:px-6 sm:pt-8 sm:pb-16">{children}</div>
+              <div className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:px-6 sm:pt-8 sm:pb-16">{children}<Footer /></div>
             </div>
           </>
         ) : (
-          <div className="pb-28 sm:pb-16">{children}</div>
+          <div className="pb-28 sm:pb-16">{children}<div className="mx-auto max-w-6xl px-4 sm:px-6"><Footer /></div></div>
         )}
       </main>
 
@@ -127,6 +139,10 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, tokens, he
       {exporting && tokens && <ExportPanel groups={tokens} topColor={topColor} onClose={() => setExporting(false)} />}
     </>
   )
+}
+
+function Footer() {
+  return <footer className="mt-10 border-t border-black/10 pt-4 text-sm text-soft">© 2026 Adzim</footer>
 }
 
 function Tabs({ screen, hex, url }: Pick<Props, 'screen' | 'hex'> & { url: string }) {
@@ -154,12 +170,18 @@ function Tabs({ screen, hex, url }: Pick<Props, 'screen' | 'hex'> & { url: strin
   )
 }
 
-function Action({ label, icon, opensDialog, onClick }: { label: string; icon: ReactNode; opensDialog?: boolean; onClick: () => void }) {
+const ACTION = 'flex min-w-12 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-transform active:scale-92 lg:px-4'
+
+function MenuItem({ label, icon, opensDialog, onClick }: { label: string; icon: ReactNode; opensDialog?: boolean; onClick: () => void }) {
   return (
-    <button type="button" title={label} aria-haspopup={opensDialog ? 'dialog' : undefined} onClick={onClick}
-      className="flex min-w-12 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-transform active:scale-92 lg:px-4">
-      {icon}
-      <span className="sr-only lg:not-sr-only">{label}</span>
+    <button type="button" aria-haspopup={opensDialog ? 'dialog' : undefined}
+      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-medium hover:bg-fill active:bg-fill"
+      onClick={(event) => {
+        // Closing first moves the focus back to the menu button, and from there an opened panel returns it.
+        event.currentTarget.closest<HTMLElement>('[popover]')!.hidePopover()
+        onClick()
+      }}>
+      {icon}{label}
     </button>
   )
 }

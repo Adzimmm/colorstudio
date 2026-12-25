@@ -57,6 +57,7 @@ test('dragging one ink leaves the others in place, and adds one history entry', 
   await page.goto('/?c=3366cc')
   await choose(page, 'CMYK')
   const before = await entries(page)
+  await slider(page, 'Yellow').scrollIntoViewIfNeeded()
   const box = (await slider(page, 'Yellow').boundingBox())!
   const middle = box.y + box.height / 2
   await page.mouse.move(box.x + 14, middle)

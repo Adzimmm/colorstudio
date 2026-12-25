@@ -2,7 +2,10 @@ import { expect, test, type Page } from '@playwright/test'
 
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Export' })
 const code = (page: Page) => panel(page).getByLabel('Code preview')
-const open = (page: Page) => page.getByRole('button', { name: 'Export' }).click()
+const open = async (page: Page) => {
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('button', { name: 'Export' }).click()
+}
 
 test('copies each format from Color', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -49,7 +52,7 @@ test('selects the code when copying is blocked', async ({ page }) => {
 
 test('closes with Escape, Close or the backdrop, and returns focus', async ({ page }) => {
   await page.goto('/')
-  const trigger = page.getByRole('button', { name: 'Export' })
+  const trigger = page.getByRole('button', { name: 'Menu' })
   const closers = [
     () => page.keyboard.press('Escape'),
     () => panel(page).getByRole('button', { name: 'Close' }).click(),
@@ -57,7 +60,7 @@ test('closes with Escape, Close or the backdrop, and returns focus', async ({ pa
   ]
   for (const close of closers) {
     await trigger.focus()
-    await page.keyboard.press('Enter')
+    for (const key of ['Enter', 'Tab', 'Enter']) await page.keyboard.press(key)
     const title = panel(page).getByRole('heading', { name: 'Export' })
     await expect(title).toBeFocused()
     await expect(title).toHaveCSS('outline-style', 'none')
@@ -73,6 +76,7 @@ test.describe('phone at 320 px', () => {
 
   test('opens as a bottom sheet that fits', async ({ page }) => {
     await page.goto('/')
+    await page.getByRole('button', { name: 'Menu' }).tap()
     await page.getByRole('button', { name: 'Export' }).tap()
     const box = (await panel(page).boundingBox())!
     expect([box.x, box.width]).toEqual([8, 304])

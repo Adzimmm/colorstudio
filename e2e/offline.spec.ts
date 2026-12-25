@@ -15,6 +15,7 @@ test('opens and works offline after one visit', async ({ page, context }) => {
   await expect(page.getByText('MIT License')).toBeVisible()
   await page.goto('/?c=3366cc&utm_source=x')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('#3366CC')
+  await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('button', { name: 'Export' }).click()
   await expect(page.getByLabel('Code preview')).toContainText('--color-main: #3366CC;')
 })

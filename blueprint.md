@@ -42,7 +42,7 @@ ColorStudio
 - "Check contrast" on Color opens Contrast with that colour as the text and white as the background.
 - "Open" above either colour on Contrast opens it in Color. On narrow fields only its arrow shows.
 - "Open in Color" on Image opens the picked colour in Color. The image stays open until the page is reloaded or closed.
-- The link on Image holds only the picked colour, never the image. With an image open, Share gives the link of that colour in Color.
+- The link on Image holds only the picked colour, never the image. With an image open, Copy link gives the link of that colour in Color.
 - A colour in Library opens in Color. Back returns to the same search and the same place on the page.
 - Library has no colour of its own, so the other tabs return to the last colour used.
 - Links never contain `#`. Unknown parameters such as `utm_source` are ignored.
@@ -57,14 +57,16 @@ Every screen has the same frame. Color, Contrast and Image fill the top with the
 ```
 Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ (ColorStudio Color Contrast Image Library) (● #70E6D2)    (Share Export) │
+│ (ColorStudio Color Contrast Image Library)                (☺ Coffee   ≡) │
 │                                                                          │
 │  #70E6D2                                       the colour, edge to edge  │
 │  Close to (● Light teal)                                                 │
 ├─────────────────────────────┬────────────────────────────────────────────┤
-│ Adjust color                │ Tints   ■■■■■■■■                           │
-│ [ Basic | CMYK for print ]  │ Shades  ■■■■■■■■                           │
-│ Hue         ━━━━━━●━━━━━    │ Tones   ■■■■■■■■                           │
+│ (● #70E6D2                ) │ Tints   ■■■■■■■■                           │
+│                             │ Shades  ■■■■■■■■                           │
+│ Adjust color                │ Tones   ■■■■■■■■                           │
+│ [ Basic | CMYK for print ]  │                                            │
+│ Hue         ━━━━━━●━━━━━    │                                            │
 │ Saturation  ━━━━━━━━●━━━    │                                            │
 │ Lightness   ━━━━━━━━━●━━    │ Related colors                             │
 │ Temperature ━━━━━━●━━━━━    │ ◯ Complementary      ◯ Split complementary │
@@ -77,14 +79,14 @@ Desktop
 │                             │   ■■■■■                ■                   │
 └─────────────────────────────┴────────────────────────────────────────────┘
 
-Phone: one column in the same order. Input, Share and Export stay
+Phone: one column in the same order. Input, coffee and the menu stay
 at the top. The four screens stay at the bottom.
 ```
 
 - **Adjust color:** Hue, Saturation, Lightness and Temperature. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour. **CMYK for print** swaps them for Cyan, Magenta, Yellow and Black.
 - **Codes:** HEX, RGB, HSL, CMYK and OKLCH in one table. A note says that CMYK is an estimate, because printed colours depend on the printer and the paper.
 - **Related colors:** one card for each palette of colour theory. A small wheel shows where its colours sit, with the main colour as the large dot, and one sentence says what the palette is good for.
-- The input reads codes and names, and suggests names while typing. A suggested name applies at once; typed text waits for Enter or for leaving the field.
+- The input sits above the sliders, and on phones in the header. It reads codes and names, and suggests names while typing. A suggested name applies at once; typed text waits for Enter or for leaving the field.
 - The nearest name shows under the code, and opens that colour. The wording says how near it is: the name alone when exact, then "Almost exactly", "Close to" or "Nearest name:".
 - Click a code to copy it. Click a swatch to make it the main colour.
 - Phone keeps all three ramps. Tapping a swatch shows its HEX with Copy and Use actions.
@@ -94,7 +96,7 @@ at the top. The four screens stay at the bottom.
 ```
 Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ (ColorStudio Color Contrast Image Library)                (Share Export) │
+│ (ColorStudio Color Contrast Image Library)                (☺ Coffee   ≡) │
 │                                                                          │
 │  Can you read this?                                     the pair in use  │
 │  What contrast is for, in one sentence                                   │
@@ -134,7 +136,7 @@ The page is for people who have never heard of contrast. From top to bottom it s
 ```
 Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ (ColorStudio Color Contrast Image Library) (Change image) (Share Export) │
+│ (ColorStudio Color Contrast Image Library) (Change image) (☺ Coffee   ≡) │
 │                                                                          │
 │  ┌───────────────────────────────┐                                       │
 │  │                    ╭───────╮  │                                       │
@@ -165,7 +167,7 @@ Before an image is open, a large "Choose image" button takes its place.
 ```
 Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ (ColorStudio Color Contrast Image Library) (⌕ Name or code)      (Share) │
+│ (ColorStudio Color Contrast Image Library) (⌕ Name or code)      (☺   ≡) │
 │                                                                          │
 │  Library                                                                 │
 │  2,240 names                                                             │
@@ -205,6 +207,8 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 - Glass is only for things people press: navigation, input over colour, actions and the Export panel. Samples and results are flat on white, so nothing tints the colours being judged.
 - Over the main colour, glass text is black or white, whichever is stronger, and always reaches 4.5:1.
 - The device's own system font, in the iOS text sizes. Sizes follow the reader's own setting.
+- The menu at the end of the header holds Export and "Copy link". Escape or a press elsewhere closes it.
+- "Buy me a coffee" in the header opens Ko-fi. Below 1280 px only its cup shows. It never pops up, and nothing from Ko-fi loads in the app. Every screen ends with the copyright line.
 - Movement only answers an action. A pressed colour grows into the top of the Color screen.
 - Glass turns solid when the device asks for less transparency or more contrast, and movement stops when it asks for less motion. In a Windows contrast theme, buttons and fields get real borders, and the colours being shown stay.
 - The mark is an eyedropper: in the header, the favicon (`public/favicon.svg`) and the app icon (drawn in `design/icon.svg`, exported to the PNG files in `public/`).

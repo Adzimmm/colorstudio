@@ -2,6 +2,7 @@ import { Activity, memo, useEffect, useMemo, useRef, useState } from 'react'
 import { ColorInput, NameSuggestions } from './components/ColorInput'
 import { Shell } from './components/Shell'
 import { CopyProvider } from './components/copy'
+import { usePhone } from './components/usePhone'
 import type { Commit } from './components/usePickerCommit'
 import { toLch, type Family, type Hex, type Pair, type Spot } from './engine'
 import { ColorHero } from './features/color/ColorHero'
@@ -73,16 +74,18 @@ function ColorPage({ link, committed, invalid }: { link: string; committed: Hex;
     navigate(colorUrl(next), options)
   }
   const tokens = useMemo(() => colorTokens(hex), [hex])
+  // On phones it stays in reach at the top. Elsewhere it belongs with the sliders.
+  const inHeader = usePhone()
+  const field = <ColorInput label="Color" hex={hex} glass={inHeader} onPreview={preview.show} onCommit={commit} />
   useTitle(hex)
 
   return (
     <Shell
-      screen="color" hex={hex} shareUrl={colorUrl(hex)} tokens={tokens}
-      field={<ColorInput label="Color" hex={hex} glass onPreview={preview.show} onCommit={commit} />}
+      screen="color" hex={hex} shareUrl={colorUrl(hex)} tokens={tokens} field={inHeader && field}
       hero={{ background: hex, content: <ColorHero hex={hex} /> }}
     >
       {invalid && <InvalidLink />}
-      <ColorScreen hex={hex} onPreview={preview.show} onCommit={commit} />
+      <ColorScreen hex={hex} field={!inHeader && field} onPreview={preview.show} onCommit={commit} />
     </Shell>
   )
 }

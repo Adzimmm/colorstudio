@@ -101,6 +101,7 @@ const entries = (page: Page) => page.evaluate(() => history.length)
 test('dragging a slider changes the colour live, in one history entry', async ({ page }) => {
   await page.goto('/?c=3366cc')
   const before = await entries(page)
+  await slider(page, 'Lightness').scrollIntoViewIfNeeded()
   const box = (await slider(page, 'Lightness').boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
@@ -152,7 +153,8 @@ test('copies codes and the share link', async ({ page, context }) => {
   await page.getByRole('button', { name: /^Copy RGB/ }).click()
   await expect(page.getByText('Copied rgb(112, 230, 210)')).toBeVisible()
   expect(await clipboard()).toBe('rgb(112, 230, 210)')
-  await page.getByRole('button', { name: 'Share' }).click()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('button', { name: 'Copy link' }).click()
   await expect(page.getByText('Link copied')).toBeVisible()
   expect(await clipboard()).toMatch(/\/\?c=70e6d2$/)
 })
