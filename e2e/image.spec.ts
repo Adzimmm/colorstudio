@@ -130,6 +130,7 @@ test('picks the pixel under the mouse', async ({ page }) => {
 
 test('picking adds nothing to the history, so Back leaves the screen', async ({ page }) => {
   await page.goto('/?c=3366cc')
+  await page.getByRole('button', { name: 'Tools' }).click()
   await page.getByRole('link', { name: 'Image', exact: true }).click()
   await expect(page).toHaveURL('/image?c=3366cc')
   const before = await pages(page)
@@ -280,8 +281,10 @@ test('keeps the image while other screens are open, but not after a reload', asy
 
   await page.getByRole('link', { name: 'Color', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(GREEN)
+  await page.getByRole('button', { name: 'Tools' }).click()
   await page.getByRole('link', { name: 'Image', exact: true }).click()
   await unchanged()
+  await page.getByRole('button', { name: 'Tools' }).click()
   await page.getByRole('link', { name: 'Contrast', exact: true }).click()
   await expect(page).toHaveURL('/contrast?t=309030&b=ffffff')
   await page.goBack()

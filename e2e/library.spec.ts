@@ -68,6 +68,33 @@ for (const [path, query] of [['/library', ''], ['/library?q=green', 'green']] as
   })
 }
 
+for (const width of [640, 768, 1280]) {
+  test(`the search floats in the middle at the bottom at ${width} px, and shows results from the top`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 })
+    await page.goto('/library')
+    await page.mouse.move(width / 2, 300)
+    await page.mouse.wheel(0, 3000)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000)
+    const box = (await page.getByRole('search').boundingBox())!
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1)
+    expect(box.y + box.height).toBe(676)
+    await search(page).click()
+    await page.keyboard.type('coral')
+    await expect(tiles(page).first()).toContainText('Coral')
+    await expect(tiles(page).first()).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+
+    // Nothing at the end of the page stays behind it, and the notice about copying does not cover it.
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    const end = (await page.getByRole('main').getByText('© 2026 Adzim').boundingBox())!
+    expect(end.y + end.height).toBeLessThan((await page.getByRole('search').boundingBox())!.y)
+    await page.getByRole('button', { name: 'Menu' }).click()
+    await page.getByRole('button', { name: 'Copy link' }).click()
+    const notice = (await page.locator('[aria-live] .glass, .glass input#manual-copy').first().boundingBox())!
+    expect(notice.y + notice.height).toBeLessThan((await page.getByRole('search').boundingBox())!.y)
+  })
+}
+
 test('says where the names come from', async ({ page }) => {
   await page.goto('/library')
   await expect(page.getByRole('link', { name: 'color-names' })).toHaveAttribute('href', 'https://github.com/meodai/color-names')
@@ -86,6 +113,7 @@ test('the other tabs keep the last colour', async ({ page }) => {
   await page.goto('/?c=3366cc')
   await page.getByRole('link', { name: 'Library', exact: true }).click()
   await expect(page).toHaveURL(/\/library$/)
+  await page.getByRole('button', { name: 'Tools' }).click()
   await page.getByRole('link', { name: 'Contrast', exact: true }).click()
   await expect(page).toHaveURL(/\/contrast\?t=3366cc&b=ffffff$/)
 })
@@ -97,7 +125,10 @@ test.describe('phone at 320 px', () => {
     await page.goto('/library?f=neutral')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
     await expect(page.getByText('Neutral', { exact: true }).first()).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('banner').getByRole('search')).toBeVisible()
+    await page.evaluate(() => scrollTo(0, 2000))
     await search(page).fill('white')
+    await expect(tiles(page).first()).toBeInViewport({ ratio: 1 })
     await search(page).press('Enter')
     await expect(search(page)).not.toBeFocused()
   })

@@ -53,6 +53,7 @@
     /* The real height is set by Shell. */
     --header: 4.5rem;
     scroll-padding-top: calc(var(--header) + 0.5rem);
+    scroll-padding-bottom: calc(1.5rem + var(--dock, 0px));
     background: var(--color-white);
   }
 
@@ -158,9 +159,12 @@
     --shadow: 0 2px 10px;
   }
 
-  /* Below the header, in line with its right end. Solid, because it floats over any colour. */
-  .header-menu {
-    inset: calc(var(--header) + 4px) max(16px, (100% - 72rem) / 2 + 24px) auto auto;
+  .dock {
+    bottom: max(env(safe-area-inset-bottom), 24px, var(--covered, 0px) + 8px);
+  }
+
+  /* Solid, because it floats over any colour. */
+  .menu {
     margin: 0;
     width: min(12rem, 100% - 32px);
     padding: 6px;
@@ -171,6 +175,16 @@
     background: white;
     color: var(--color-ink);
     box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
+
+    /* It is invisible, but it touches the bottom edge, and Safari on iOS then paints a solid bar there. */
+    &::backdrop {
+      display: none;
+    }
+  }
+
+  /* Below the header, in line with its right end. */
+  .header-menu {
+    inset: calc(var(--header) + 4px) 16px auto auto;
 
     @media (width >= 40rem) {
       right: max(24px, (100% - 72rem) / 2 + 24px);
@@ -238,6 +252,16 @@
     background: var(--color-white);
     box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.14);
     transition: transform 0.5s var(--ease-spring);
+  }
+
+  /* Under its tab, which is in the middle of the window. On phones it opens upwards from the bar. */
+  .tools-menu {
+    inset: auto 0 calc(max(env(safe-area-inset-bottom), 12px) + 72px);
+    margin-inline: auto;
+
+    @media (width >= 40rem) {
+      inset: calc(var(--header) + 4px) 0 auto;
+    }
   }
 
   /* Marks the current tab. */

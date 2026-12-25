@@ -4,9 +4,12 @@ import { ExportPanel } from '../features/export/ExportPanel'
 import type { TokenGroup } from '../features/export/tokens'
 import { colorUrl, contrastUrl, DEFAULT_BACKGROUND, imageUrl, libraryUrl, type Screen } from '../state/link'
 import { Link } from './Link'
+import { Dock } from './Dock'
 import { useCopy } from './copy'
 import { refract } from './glass'
-import { BookIcon, CodeIcon, ContrastIcon, CupIcon, DropIcon, DropperIcon, ImageIcon, LinkIcon, MenuIcon } from './icons'
+import {
+  BookIcon, CheckIcon, ChevronIcon, CodeIcon, ContrastIcon, CupIcon, DropIcon, DropperIcon, ImageIcon, LinkIcon, MenuIcon, ToolsIcon,
+} from './icons'
 
 interface Props {
   screen: Screen
@@ -18,6 +21,8 @@ interface Props {
   url?: string
   /** The main input of the screen, shown between the tabs and the actions. */
   field?: ReactNode
+  /** A field that floats at the bottom instead. */
+  dock?: ReactNode
   /** What the Export panel offers on this screen. */
   tokens?: TokenGroup[]
   /** Fills the top of the screen with a colour. The white sheet below slides over it. */
@@ -28,7 +33,7 @@ interface Props {
 /** The round corners of the sheet, in pixels. They lie over the end of the hero. */
 const CORNER = 32
 
-export function Shell({ screen, hex, shareUrl, url = shareUrl, field, tokens, hero, children }: Props) {
+export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, tokens, hero, children }: Props) {
   const copy = useCopy()
   const [exporting, setExporting] = useState(false)
   const header = useRef<HTMLElement>(null)
@@ -87,26 +92,31 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, tokens, he
     <>
       <header ref={header} data-over={overHero ? scheme : undefined} className="screen-header pointer-events-none sticky top-0 z-20">
         <div className={`scroll-edge ${covered ? '' : 'opacity-0'}`} />
-        <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-end gap-2 px-4 pt-3 pb-2 sm:flex-nowrap sm:gap-3 sm:px-6">
-          <div className="hidden flex-1 sm:flex">
-            <div ref={refract} className="glass pointer-events-auto flex h-12 items-center rounded-full">
-              <span className="hidden items-center gap-2 pr-2 pl-4 font-semibold tracking-tight lg:flex"><DropperIcon className="size-[1.4em]" />ColorStudio</span>
-              {tabs}
+        {/* The two sides share the space that is left, so the tabs stay in the middle on every screen. */}
+        <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-end gap-2 px-4 pt-3 pb-2 sm:flex-nowrap sm:px-6 md:gap-3">
+          <div className={`flex flex-[1_1_10rem] gap-3 sm:flex-[1_0_0%] ${field ? 'min-w-0 sm:min-w-38 lg:min-w-50' : 'max-sm:hidden'}`}>
+            <div ref={refract} className="glass pointer-events-auto hidden h-12 min-w-12 items-center justify-center gap-2 rounded-full font-semibold tracking-tight lg:flex xl:px-4">
+              <DropperIcon className="size-[1.4em]" /><span className="sr-only xl:not-sr-only">ColorStudio</span>
+            </div>
+            {field && <div className="pointer-events-auto flex min-w-0 flex-1 sm:max-w-xs">{field}</div>}
+          </div>
+          <div ref={refract} className="glass pointer-events-auto hidden h-12 items-center rounded-full sm:flex">{tabs}</div>
+          <div className="flex justify-end gap-2 sm:flex-[1_0_0%] md:gap-3">
+            <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
+              {/* A plain link, so nothing from Ko-fi loads or counts visitors here. */}
+              <a href="https://ko-fi.com/adzimmm" target="_blank" rel="noreferrer" title="Buy me a coffee" aria-label="Buy me a coffee" className={ACTION}>
+                <CupIcon className="size-[1.35em]" />
+                <span className="hidden xl:inline">Buy me a coffee</span>
+              </a>
+            </div>
+            <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
+              <button type="button" title="Menu" popoverTarget={menuId} className={ACTION}>
+                <MenuIcon className="size-[1.35em]" /><span className="sr-only">Menu</span>
+              </button>
             </div>
           </div>
-          {field && <div className="pointer-events-auto flex min-w-0 flex-[1_1_11rem] sm:max-w-xs">{field}</div>}
-          <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
-            {/* A plain link, so nothing from Ko-fi loads or counts visitors here. */}
-            <a href="https://ko-fi.com/adzimmm" target="_blank" rel="noreferrer" title="Buy me a coffee" aria-label="Buy me a coffee" className={ACTION}>
-              <CupIcon className="size-[1.35em]" />
-              <span className="hidden xl:inline">Buy me a coffee</span>
-            </a>
-            <button type="button" title="Menu" popoverTarget={menuId} className={ACTION}>
-              <MenuIcon className="size-[1.35em]" /><span className="sr-only">Menu</span>
-            </button>
-          </div>
           {/* The browser opens and closes it, also with Escape or a press elsewhere, and returns the focus. */}
-          <div id={menuId} popover="auto" className="header-menu">
+          <div id={menuId} popover="auto" className="menu header-menu">
             {tokens && <MenuItem label="Export" icon={<CodeIcon />} opensDialog onClick={() => setExporting(true)} />}
             <MenuItem label="Copy link" icon={<LinkIcon />} onClick={() => copy(location.origin + shareUrl, 'Link copied')} />
           </div>
@@ -114,6 +124,9 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, tokens, he
       </header>
 
       <div key={topColor} aria-hidden="true" className="status-bar" style={{ backgroundColor: topColor }} />
+
+      {/* Before the page itself, so the keyboard reaches it without passing everything it searches. */}
+      {dock && <Dock>{dock}</Dock>}
 
       {/* The sheet always reaches the bottom of the window, so its lower edge is never in view. */}
       <main tabIndex={-1} className="flex min-h-[calc(100dvh-var(--header))] flex-col outline-none">
@@ -127,7 +140,7 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, tokens, he
             </div>
           </>
         ) : (
-          <div className="pb-28 sm:pb-16">{children}<div className="mx-auto max-w-6xl px-4 sm:px-6"><Footer /></div></div>
+          <div className="pb-28 sm:pb-[calc(4rem+var(--dock,0px))]">{children}<div className="mx-auto max-w-6xl px-4 sm:px-6"><Footer /></div></div>
         )}
       </main>
 
@@ -146,36 +159,97 @@ function Footer() {
 }
 
 function Tabs({ screen, hex, url }: Pick<Props, 'screen' | 'hex'> & { url: string }) {
-  const items = [
-    { id: 'color', label: 'Color', href: colorUrl(hex), Icon: DropIcon },
-    { id: 'contrast', label: 'Contrast', href: contrastUrl(hex, DEFAULT_BACKGROUND), Icon: ContrastIcon },
-    { id: 'image', label: 'Image', href: imageUrl(hex), Icon: ImageIcon },
-    { id: 'library', label: 'Library', href: libraryUrl(), Icon: BookIcon },
-  ] as const
+  const tab = (id: Props['screen'], label: string, href: string, Icon: typeof DropIcon) => {
+    const current = id === screen
+    return (
+      <Link href={current ? url : href} aria-current={current ? 'page' : undefined} className={TAB}>
+        <TabFace label={label} Icon={Icon} current={current} />
+      </Link>
+    )
+  }
   return (
-    <nav aria-label="Screens" className="grid grid-cols-4 p-1 sm:grid-cols-[repeat(4,4.75rem)] md:grid-cols-[repeat(4,6.5rem)]">
-      {items.map(({ id, label, href, Icon }) => {
-        const current = id === screen
-        return (
-          // On phones large text makes the label grow only as far as a quarter of the bar allows.
-          <Link key={id} href={current ? url : href} aria-current={current ? 'page' : undefined}
-            className="relative isolate flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[min(0.6875rem,4.6vw)] font-medium aria-[current]:font-semibold max-sm:leading-[1.18] sm:h-10 sm:flex-row sm:gap-1.5 sm:text-sm">
-            {current && <span className="tab-marker absolute inset-0 -z-10 rounded-full" />}
-            <Icon filled={current} className="size-6 sm:size-[1.2em] sm:max-md:hidden" />
-            {label}
-          </Link>
-        )
-      })}
+    <nav aria-label="Screens" className="grid grid-cols-3 p-1 sm:grid-cols-[repeat(3,4.75rem)] md:grid-cols-[repeat(3,6.5rem)]">
+      {tab('color', 'Color', colorUrl(hex), DropIcon)}
+      <ToolsTab screen={screen} hex={hex} url={url} />
+      {tab('library', 'Library', libraryUrl(), BookIcon)}
     </nav>
   )
 }
 
-const ACTION = 'flex min-w-12 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-transform active:scale-92 lg:px-4'
+/** How long the mouse may be on its way between the tab and its menu. */
+const LEAVE_DELAY = 250
+
+/** Holds the screens that work on colours. Opens with a press, and already when a mouse is over it. */
+function ToolsTab({ screen, hex, url }: Pick<Props, 'screen' | 'hex'> & { url: string }) {
+  const id = useId()
+  const menu = useRef<HTMLDivElement>(null)
+  /** Opened by the mouse alone, so it also closes when the mouse leaves. */
+  const hovered = useRef(false)
+  const leaving = useRef(0)
+  useEffect(() => () => clearTimeout(leaving.current), [])
+
+  const items = [
+    { id: 'contrast', label: 'Contrast', href: contrastUrl(hex, DEFAULT_BACKGROUND), Icon: ContrastIcon },
+    { id: 'image', label: 'Image', href: imageUrl(hex), Icon: ImageIcon },
+  ] as const
+
+  return (
+    <div className="grid"
+      onPointerEnter={(event) => {
+        clearTimeout(leaving.current)
+        if (event.pointerType !== 'mouse' || menu.current!.matches(':popover-open')) return
+        hovered.current = true
+        menu.current!.showPopover()
+      }}
+      onPointerLeave={() => {
+        if (hovered.current) leaving.current = window.setTimeout(() => menu.current?.hidePopover(), LEAVE_DELAY)
+      }}>
+      <button type="button" popoverTarget={id} className={TAB}
+        onClick={(event) => {
+          // It is open already, so this press keeps it open instead of closing it.
+          if (hovered.current) event.preventDefault()
+          hovered.current = false
+        }}>
+        <TabFace label="Tools" Icon={ToolsIcon} current={items.some((item) => item.id === screen)} />
+        <ChevronIcon className="-ml-0.5 size-[0.9em] rotate-90 max-sm:hidden" />
+      </button>
+      <div ref={menu} id={id} popover="auto" className="menu tools-menu"
+        onToggle={(event) => {
+          if (event.newState === 'closed') hovered.current = false
+        }}
+        onClick={() => menu.current!.hidePopover()}>
+        {items.map(({ id: item, label, href, Icon }) => {
+          const current = item === screen
+          return (
+            <Link key={item} href={current ? url : href} aria-current={current ? 'page' : undefined} className={ITEM}>
+              <Icon filled={current} />{label}{current && <CheckIcon className="ml-auto size-[1.1em]" />}
+            </Link>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function TabFace({ label, Icon, current }: { label: string; Icon: typeof DropIcon; current: boolean }) {
+  return (
+    <>
+      {current && <span className="tab-marker absolute inset-0 -z-10 rounded-full" />}
+      <Icon filled={current} className="size-6 sm:size-[1.2em] sm:max-md:hidden" />
+      {label}
+    </>
+  )
+}
+
+// On phones large text makes the label grow only as far as its part of the bar allows.
+const TAB = 'relative isolate flex h-14 w-full flex-col items-center justify-center gap-0.5 rounded-full text-[min(0.6875rem,4.6vw)] font-medium has-[.tab-marker]:font-semibold max-sm:leading-[1.18] sm:h-10 sm:flex-row sm:gap-1.5 sm:text-sm'
+const ITEM = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-medium hover:bg-fill active:bg-fill'
+const ACTION = 'flex min-w-12 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-transform active:scale-92'
 
 function MenuItem({ label, icon, opensDialog, onClick }: { label: string; icon: ReactNode; opensDialog?: boolean; onClick: () => void }) {
   return (
     <button type="button" aria-haspopup={opensDialog ? 'dialog' : undefined}
-      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-medium hover:bg-fill active:bg-fill"
+      className={ITEM}
       onClick={(event) => {
         // Closing first moves the focus back to the menu button, and from there an opened panel returns it.
         event.currentTarget.closest<HTMLElement>('[popover]')!.hidePopover()

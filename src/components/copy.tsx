@@ -31,7 +31,7 @@ export function CopyProvider({ children }: { children: ReactNode }) {
   return (
     <CopyContext value={copy}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-30 flex justify-center px-4 sm:bottom-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-30 flex justify-center px-4 sm:bottom-[calc(1.5rem+var(--dock,0px))]">
         <div aria-live="polite" aria-atomic="true">
           {notice?.kind === 'copied' && (
             <p className="glass flex min-h-11 items-center gap-2 rounded-full py-2 pr-5 pl-4 text-sm font-medium">

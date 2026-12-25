@@ -48,6 +48,12 @@ export const ImageIcon = ({ filled, ...props }: TabProps) => filled ? (
     <path d="M4 15.58l3.45-2.44a1.6 1.6 0 0 1 2 .12l1.75 1.59 2.99-2.99a1.6 1.6 0 0 1 2.24-.02l3.57 3.42" />
   </Icon>
 )
+export const ToolsIcon = ({ filled, ...props }: TabProps) => (
+  <Icon {...props}>
+    <path d="M3.750 8h6M16.250 8h4M3.750 16h4M14.250 16h6" />
+    <g fill={filled ? 'currentColor' : 'none'}><circle cx="13" cy="8" r="2.750" /><circle cx="11" cy="16" r="2.750" /></g>
+  </Icon>
+)
 export const BookIcon = ({ filled, ...props }: TabProps) => filled ? (
   <Icon {...props} fill="currentColor" stroke="none">
     <path d="M7 2.875h10.750A1.375 1.375 0 0 1 19.125 4.250v11.250H7c-.8 0-1.500.2-2.125.6V5A2.125 2.125 0 0 1 7 2.875z" />

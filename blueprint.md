@@ -57,7 +57,7 @@ Every screen has the same frame. Color, Contrast and Image fill the top with the
 ```
 Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ (ColorStudio Color Contrast Image Library)                (☺ Coffee   ≡) │
+│ (ColorStudio)          (Color  Tools▾  Library)           (☺ Coffee) (≡) │
 │                                                                          │
 │  #70E6D2                                       the colour, edge to edge  │
 │  Close to (● Light teal)                                                 │
@@ -80,7 +80,7 @@ Desktop
 └─────────────────────────────┴────────────────────────────────────────────┘
 
 Phone: one column in the same order. Input, coffee and the menu stay
-at the top. The four screens stay at the bottom.
+at the top. The tabs stay at the bottom.
 ```
 
 - **Adjust color:** Hue, Saturation, Lightness and Temperature. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour. **CMYK for print** swaps them for Cyan, Magenta, Yellow and Black.
@@ -96,7 +96,7 @@ at the top. The four screens stay at the bottom.
 ```
 Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ (ColorStudio Color Contrast Image Library)                (☺ Coffee   ≡) │
+│ (ColorStudio)          (Color  Tools▾  Library)           (☺ Coffee) (≡) │
 │                                                                          │
 │  Can you read this?                                     the pair in use  │
 │  What contrast is for, in one sentence                                   │
@@ -136,7 +136,7 @@ The page is for people who have never heard of contrast. From top to bottom it s
 ```
 Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ (ColorStudio Color Contrast Image Library) (Change image) (☺ Coffee   ≡) │
+│ (ColorStudio) (Change image) (Color  Tools▾  Library)     (☺ Coffee) (≡) │
 │                                                                          │
 │  ┌───────────────────────────────┐                                       │
 │  │                    ╭───────╮  │                                       │
@@ -167,7 +167,7 @@ Before an image is open, a large "Choose image" button takes its place.
 ```
 Desktop
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ (ColorStudio Color Contrast Image Library) (⌕ Name or code)      (☺   ≡) │
+│ (ColorStudio)          (Color  Tools▾  Library)           (☺ Coffee) (≡) │
 │                                                                          │
 │  Library                                                                 │
 │  2,240 names                                                             │
@@ -175,13 +175,14 @@ Desktop
 │                                                                          │
 │  Red 187                                                                 │
 │■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■│
-│■■ tiles, edge to edge, each with its name and HEX ■■■■■■■■■■■■■■■■■■■■■■■│
+│■■ tiles, edge to edge ■■■■( ⌕ Name or code          )■■■■■■■■■■■■■■■■■■■■│
 └──────────────────────────────────────────────────────────────────────────┘
 
 Phone: two or three tiles per row. The families scroll sideways.
 ```
 
 - Ten families, each sorted light to dark: red, orange, yellow, green, teal, blue, purple, pink, brown, neutral.
+- The search floats as glass in the middle at the bottom, also while scrolling. On phones it is in the header, so the tabs and the keyboard leave room for the results. Typing returns to the top, where the results start.
 - Search runs while typing. Words can be in any order, and "grey" and "gray" are the same, and accents and apostrophes can be left out. Exact names come first, then names that start with the text.
 - A colour code in the search shows the 24 nearest names.
 - The page names its sources and links to them, and to the licence of the names.
@@ -207,6 +208,8 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 - Glass is only for things people press: navigation, input over colour, actions and the Export panel. Samples and results are flat on white, so nothing tints the colours being judged.
 - Over the main colour, glass text is black or white, whichever is stronger, and always reaches 4.5:1.
 - The device's own system font, in the iOS text sizes. Sizes follow the reader's own setting.
+- The header has the logo and any field at the left, the tabs in the middle, and coffee and the menu at the right. The tabs never move between screens.
+- **Tools** holds Contrast and Image. It opens with a press or a tap, and already when a mouse is over it. A press keeps it open. On phones it opens upwards from the bar at the bottom.
 - The menu at the end of the header holds Export and "Copy link". Escape or a press elsewhere closes it.
 - "Buy me a coffee" in the header opens Ko-fi. Below 1280 px only its cup shows. It never pops up, and nothing from Ko-fi loads in the app. Every screen ends with the copyright line.
 - Movement only answers an action. A pressed colour grows into the top of the Color screen.

@@ -49,8 +49,8 @@ export function ImageIntro() {
 /** Takes the place of the color field at the top while an image is open. */
 export function ChangeImage({ status, onFile }: { status: ImageStatus; onFile: (file: File) => void }) {
   return (
-    <ImageInput label="Change image" onFile={onFile} className="flex flex-1 rounded-full sm:ml-auto sm:flex-none">
-      <span ref={refract} className="glass flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium whitespace-nowrap">
+    <ImageInput label="Change image" onFile={onFile} className="flex flex-1 rounded-full sm:flex-none">
+      <span ref={refract} className="glass flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm md:px-5 font-medium whitespace-nowrap">
         <ImageIcon filled={false} className="size-[1.35em]" />{status === 'opening' ? 'Opening…' : 'Change image'}
       </span>
     </ImageInput>

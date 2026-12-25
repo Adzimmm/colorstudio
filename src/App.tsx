@@ -193,10 +193,20 @@ const LibraryPage = memo(({ link, color, query, family }: LibraryPageProps) => {
     return () => clearTimeout(timer)
   }, [typed.query, query, family])
 
+  // At the bottom it would be under the tabs and the keyboard of a phone.
+  const inHeader = usePhone()
+  const field = (
+    <NameSearchField query={typed.query} onQuery={(next) => {
+      setTyped({ query: next, link })
+      // The field is also in reach far down the list, but the results start at the top.
+      window.scrollTo(0, 0)
+    }} />
+  )
+
   return (
     <Shell
       screen="library" hex={color} shareUrl={libraryUrl(typed.query, family)}
-      field={<NameSearchField query={typed.query} onQuery={(next) => setTyped({ query: next, link })} />}
+      field={inHeader && field} dock={!inHeader && field}
     >
       <LibraryScreen query={typed.query} family={family}
         onFamily={(next) => navigate(libraryUrl(typed.query, next), { replace: true })} />
