@@ -270,7 +270,7 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 | Images | The browser's own canvas, in a worker, so the page never stands still while a photo opens |
 | Tests | Vitest for colour rules, Playwright for screens |
 | Offline | PWA |
-| Hosting | GitHub Pages, https://adzimmm.github.io/ColorStudio/, published by `.github/workflows/pages.yml` after every push to `main`. `npm run build:pages` makes a page for each screen, so that links open directly. Any other static host works with `npm run build`, when it serves `index.html` for `/contrast`, `/image` and `/library`. |
+| Hosting | GitHub Pages, https://adzimmm.github.io/colorstudio/, published by `.github/workflows/pages.yml` after every push to `main`. `npm run build:pages` makes a page for each screen, so that links open directly. Any other static host works with `npm run build`, when it serves `index.html` for `/contrast`, `/image` and `/library`. |
 
 ```
 src/

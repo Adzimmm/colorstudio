@@ -4,7 +4,7 @@ import { FAMILIES, parseColor, type Family, type Hex } from '../engine'
 export const DEFAULT_COLOR: Hex = '#70E6D2'
 export const DEFAULT_BACKGROUND: Hex = '#FFFFFF'
 
-/** The folder that the app is served from, as `/ColorStudio`. Empty at the root of a domain. */
+/** The folder that the app is served from, as `/colorstudio`. Empty at the root of a domain. */
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 const CHANGE_EVENT = 'colorstudio:link'

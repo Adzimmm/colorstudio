@@ -55,7 +55,7 @@ it('never writes a # into links', () => {
 })
 
 it('reads links inside the folder that the app is served from', () => {
-  expect(readRoute('/ColorStudio/contrast', '?t=112233&b=ffffff', '/ColorStudio')).toMatchObject({ screen: 'contrast', text: '#112233' })
-  expect(readRoute('/ColorStudio/', '?c=112233', '/ColorStudio')).toMatchObject({ screen: 'color', hex: '#112233' })
-  expect(readRoute('/ColorStudio/library/', '', '/ColorStudio')).toMatchObject({ screen: 'library' })
+  expect(readRoute('/colorstudio/contrast', '?t=112233&b=ffffff', '/colorstudio')).toMatchObject({ screen: 'contrast', text: '#112233' })
+  expect(readRoute('/colorstudio/', '?c=112233', '/colorstudio')).toMatchObject({ screen: 'color', hex: '#112233' })
+  expect(readRoute('/colorstudio/library/', '', '/colorstudio')).toMatchObject({ screen: 'library' })
 })
