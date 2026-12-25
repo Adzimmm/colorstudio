@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type PointerEvent } from 'react'
-import type { Commit } from '../../components/usePickerCommit'
-import { mixColor, readMix, type Hex, type Mix } from '../../engine'
+import { mixColor, readMix, type Hex, type Mix } from '../engine'
+import type { Commit } from './useSliderCommit'
 
 const STOPS = 36
 /** From the edge of the wheel to where the marker stops, so that it never hangs over the edge. */
@@ -63,7 +63,7 @@ export function ColorWheel({ hex, onPreview, onCommit }: Props) {
 
   return (
     <div data-wheel aria-hidden="true" style={{ background }}
-      className="relative mx-auto mb-4 aspect-square w-full max-w-52 cursor-crosshair touch-none rounded-full inset-ring inset-ring-black/10 select-none"
+      className="relative mx-auto aspect-square w-full max-w-52 cursor-crosshair touch-none rounded-full inset-ring inset-ring-black/10 select-none"
       onPointerDown={(event) => {
         if (event.button !== 0 || !event.isPrimary) return
         event.currentTarget.setPointerCapture(event.pointerId)

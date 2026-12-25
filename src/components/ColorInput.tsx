@@ -1,46 +1,57 @@
-import { memo, useId, useRef, useState, type SyntheticEvent } from 'react'
-import { colorByName, COLOR_NAMES, parseColor, readColor, type Hex } from '../engine'
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
+import { readColor, searchNames, type Hex } from '../engine'
 import { refract } from './glass'
-import { usePickerCommit, type Commit } from './usePickerCommit'
+import { Suggestions } from './Suggestions'
+import type { Commit } from './useSliderCommit'
+import { WheelButton } from './WheelButton'
 
 const ERROR = 'Enter a color like #70E6D2, rgb(112, 230, 210), hsl(170, 70%, 67%) or a name like Coral'
 
-const NAME_LIST = 'color-names'
-const SORTED_NAMES = COLOR_NAMES.map((color) => color.name).toSorted()
-
-/** The names that every ColorInput suggests while typing. Put it on the page once. */
-export const NameSuggestions = memo(() => (
-  <datalist id={NAME_LIST}>{SORTED_NAMES.map((name) => <option key={name} value={name} />)}</datalist>
-))
+/** Few enough to stay above the keyboard of a phone. */
+const SUGGESTED = 5
 
 interface Props {
-  /** Accessible name; the picker, if any, is called `<label> picker`. */
+  /** Accessible name; the wheel, if any, is called `<label> color wheel`. */
   label: string
   hex: Hex
   /** For a field that floats over colour. */
   glass?: boolean
-  /** Called while the picker is being dragged. Without this there is no picker, and the circle only shows the colour. */
+  /** For a field on the right, so that its suggestions stay on the page. */
+  alignEnd?: boolean
+  /** Called while the wheel behind the circle is being dragged. Without this the circle only shows the colour. */
   onPreview?: (hex: Hex) => void
   /** Called once a colour is chosen. `replace` updates the current history entry instead of adding one. */
   onCommit: Commit
 }
 
-export function ColorInput({ label, hex, glass, onPreview, onCommit }: Props) {
+export function ColorInput({ label, hex, glass, alignEnd, onPreview, onCommit }: Props) {
   const [draft, setDraft] = useState<string>(hex)
   const [shownHex, setShownHex] = useState(hex)
   const [error, setError] = useState(false)
+  /** Open while typing. `chosen` is the suggestion that the arrow keys are on. */
+  const [typing, setTyping] = useState<{ chosen: number | null } | null>(null)
+  /** True while a suggestion is being pressed. */
+  const pressing = useRef(false)
   const errorId = useId()
+  const listId = useId()
   const field = useRef<HTMLInputElement>(null)
 
-  // Follow colour changes made elsewhere, such as the picker, a swatch or Back.
+  // Follow colour changes made elsewhere, such as the wheel, a swatch or Back.
   if (shownHex !== hex) {
     setShownHex(hex)
     setDraft(hex)
     setError(false)
+    setTyping(null)
   }
+
+  const colors = useMemo(() => (typing && draft.trim() ? searchNames(draft).colors.slice(0, SUGGESTED) : []), [typing, draft])
+  const open = colors.length > 0
+  // Enter takes the text itself where that is a colour, and otherwise the first suggestion.
+  const active = !open ? -1 : typing?.chosen ?? (readColor(draft) ? -1 : 0)
 
   const submit = (text: string): boolean => {
     const chosen = readColor(text)
+    setTyping(null)
     setError(!chosen)
     if (!chosen) return false
     setDraft(chosen)
@@ -51,37 +62,61 @@ export function ColorInput({ label, hex, glass, onPreview, onCommit }: Props) {
   const closeKeyboard = () => matchMedia('(pointer: coarse)').matches && field.current?.blur()
   const finish = (event: SyntheticEvent) => {
     event.preventDefault()
-    if (submit(draft)) closeKeyboard()
+    if (submit(colors[active]?.hex ?? draft)) closeKeyboard()
+  }
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) return
+    if (event.key === 'Enter') return finish(event)
+    if (!open) return
+    if (event.key === 'Escape') setTyping(null)
+    else if (event.key === 'ArrowDown') setTyping({ chosen: (active + 1) % colors.length })
+    else if (event.key === 'ArrowUp') setTyping({ chosen: active > 0 ? active - 1 : colors.length - 1 })
+    else return
+    event.preventDefault()
   }
 
   return (
     <form className="relative min-w-0 flex-1" onSubmit={finish}>
       <div ref={glass ? refract : undefined}
         className={`focus-host flex h-12 items-center gap-2 rounded-full pr-3 pl-2 ${glass ? 'glass' : 'bg-fill'}`}>
-        <span className="focus-host relative size-8 shrink-0 rounded-full ring-1 ring-black/45 ring-inset" style={{ background: hex }}>
-          {onPreview && <Picker label={label} hex={hex} onPreview={onPreview} onCommit={onCommit} />}
+        <span className="relative size-8 shrink-0 rounded-full ring-1 ring-black/45 ring-inset" style={{ background: hex }}>
+          {onPreview && <WheelButton label={label} hex={hex} onPreview={onPreview} onCommit={onCommit} />}
         </span>
         <input
-          ref={field} type="text" list={NAME_LIST} aria-label={label} value={draft}
+          ref={field} type="text" role="combobox" aria-label={label} value={draft}
           spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" enterKeyHint="done"
+          aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined}
+          aria-activedescendant={active < 0 ? undefined : `${listId}-${active}`}
           aria-invalid={error} aria-describedby={error ? errorId : undefined}
           onChange={(event) => {
-            const { value } = event.target
-            setDraft(value)
+            setDraft(event.target.value)
             setError(false)
-            // A name chosen from the suggestions needs no Enter. Typed letters have the type "insertText".
-            const { inputType = 'insertReplacementText' } = event.nativeEvent as InputEvent
-            if (inputType === 'insertReplacementText' && colorByName(value) && submit(value)) closeKeyboard()
+            setTyping({ chosen: null })
           }}
-          // Safari on iOS does not submit the form while it shows suggestions.
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) finish(event)
-          }}
+          onKeyDown={onKeyDown}
           onFocus={(event) => event.target.select()}
-          onBlur={() => submit(draft)}
+          // Safari on iOS takes the focus away before a press on a suggestion is complete.
+          onBlur={() => {
+            if (!pressing.current) submit(draft)
+          }}
           className="h-full min-w-0 flex-1 bg-transparent font-medium tabular-nums"
         />
       </div>
+      {open && (
+        <Suggestions id={listId} label={`${label} suggestions`} colors={colors} active={active} alignEnd={alignEnd}
+          onPress={() => {
+            pressing.current = true
+          }}
+          onCancel={() => {
+            pressing.current = false
+            if (document.activeElement !== field.current) submit(draft)
+          }}
+          onChoose={(chosen) => {
+            submit(chosen)
+            closeKeyboard()
+            pressing.current = false
+          }} />
+      )}
       <div aria-live="polite" className={glass ? 'absolute inset-x-0 top-full z-10' : undefined}>
         {error && (
           <p id={errorId} className={`mt-2 text-sm text-fail ${glass ? 'rounded-2xl bg-white px-4 py-3 shadow-[0_0_0_0.5px_rgb(0_0_0/0.1),0_8px_24px_rgb(0_0_0/0.16)]' : ''}`}>
@@ -90,18 +125,5 @@ export function ColorInput({ label, hex, glass, onPreview, onCommit }: Props) {
         )}
       </div>
     </form>
-  )
-}
-
-/** The browser's own colour picker, laid over the circle. */
-function Picker({ label, hex, onPreview, onCommit }: Required<Pick<Props, 'label' | 'hex' | 'onPreview' | 'onCommit'>>) {
-  const picker = useRef<HTMLInputElement>(null)
-  usePickerCommit(picker, onCommit)
-  return (
-    <input
-      ref={picker} type="color" aria-label={`${label} picker`} title="Pick a color" value={hex.toLowerCase()}
-      onChange={(event) => onPreview(parseColor(event.target.value) ?? hex)}
-      className="absolute inset-0 size-full cursor-pointer opacity-0"
-    />
   )
 }

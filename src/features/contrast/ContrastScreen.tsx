@@ -81,7 +81,7 @@ export function ContrastScreen({ text, background, onPreview, onCommit }: Props)
               <SwapIcon /><span className="sr-only">Swap</span>
             </button>
             <Field name="Background" hex={background}>
-              <ColorInput label="Background" hex={background}
+              <ColorInput label="Background" hex={background} alignEnd
                 onPreview={(hex) => onPreview({ text, background: hex })} onCommit={(hex, options) => onCommit({ text, background: hex }, options)} />
             </Field>
           </div>

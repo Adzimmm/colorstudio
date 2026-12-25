@@ -1,6 +1,6 @@
 import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 import { CheckIcon, CrossIcon } from '../../components/icons'
-import type { Commit } from '../../components/usePickerCommit'
+import type { Commit } from '../../components/useSliderCommit'
 import { fromLch, toLch, type Hex, type Lch, type Limits, type Side } from '../../engine'
 import { useSliderCommit } from '../../components/useSliderCommit'
 

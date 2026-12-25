@@ -111,6 +111,48 @@ test('dragging the circle into the clear zone changes the pair live, in one hist
   await expect(verdict(page, 'Hard to read')).toBeVisible()
 })
 
+test('the circle in a field opens a wheel that changes the pair live, in one history entry', async ({ page }) => {
+  await page.goto('/contrast?t=3366cc&b=ffffff')
+  const before = await entries(page)
+  await expect(page.locator('input[type=color]')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Text color wheel' }).click()
+  const panel = page.getByRole('dialog', { name: 'Text color' })
+  const box = (await panel.locator('[data-wheel]').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + 30)
+  await page.mouse.down()
+  await expect(field(page, 'Text')).not.toHaveValue('#3366CC')
+  await page.mouse.move(box.x + box.width - 30, box.y + box.height / 2, { steps: 5 })
+  expect(await entries(page)).toBe(before)
+  await page.mouse.up()
+  const code = await field(page, 'Text').inputValue()
+  await expect(page).toHaveURL(`/contrast?t=${code.slice(1).toLowerCase()}&b=ffffff`)
+  expect(await entries(page)).toBe(before + 1)
+  await expect(field(page, 'Background')).toHaveValue('#FFFFFF')
+
+  // A press beside the panel closes it.
+  await page.mouse.click(5, 400)
+  await expect(panel).toBeHidden()
+  await page.goBack()
+  await expect(field(page, 'Text')).toHaveValue('#3366CC')
+})
+
+test('the wheel panel works by keyboard', async ({ page }) => {
+  await page.goto('/contrast?t=3366cc&b=ffffff')
+  const button = page.getByRole('button', { name: 'Background color wheel' })
+  await button.focus()
+  await page.keyboard.press('Enter')
+  const lightness = page.getByRole('dialog', { name: 'Background color' }).getByRole('slider', { name: 'Lightness' })
+  await expect(lightness).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(lightness).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(field(page, 'Background')).not.toHaveValue('#FFFFFF')
+  await page.keyboard.press('Escape')
+  await expect(lightness).toBeHidden()
+  await expect(button).toBeFocused()
+  await expect(page).not.toHaveURL(/b=ffffff/)
+})
+
 test('the slider keeps the colour when it passes black', async ({ page }) => {
   await page.goto('/contrast')
   await slider(page).focus()

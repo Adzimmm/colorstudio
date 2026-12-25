@@ -1,9 +1,9 @@
 import { Activity, memo, useEffect, useMemo, useRef, useState } from 'react'
-import { ColorInput, NameSuggestions } from './components/ColorInput'
+import { ColorInput } from './components/ColorInput'
 import { Shell } from './components/Shell'
 import { CopyProvider } from './components/copy'
 import { usePhone } from './components/usePhone'
-import type { Commit } from './components/usePickerCommit'
+import type { Commit } from './components/useSliderCommit'
 import { toLch, type Family, type Hex, type Pair, type Spot } from './engine'
 import { ColorHero } from './features/color/ColorHero'
 import { ColorScreen } from './features/color/ColorScreen'
@@ -47,8 +47,6 @@ export function App() {
 
   return (
     <CopyProvider>
-      {/* Hidden work waits until the page is up. Browsers never show this list itself, so it can stay hidden. */}
-      <Activity mode="hidden"><NameSuggestions /></Activity>
       {route.screen === 'color' && <ColorPage link={link} committed={route.hex} invalid={route.invalid} />}
       {route.screen === 'contrast' && (
         <ContrastPage link={link} text={route.text} background={route.background} invalid={route.invalid} />

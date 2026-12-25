@@ -44,23 +44,62 @@ test('reads names, and says which name is nearest', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Copy CSS name rebeccapurple' })).toBeVisible()
 })
 
-test('a suggested name applies at once, a typed one waits for Enter', async ({ page }) => {
+const suggestions = (page: Page) => page.getByRole('listbox', { name: 'Color suggestions' }).getByRole('option')
+
+test('typing suggests names, and a pressed one applies at once', async ({ page }) => {
   await page.goto('/')
   const before = await page.evaluate(() => history.length)
   await input(page).focus()
-  await page.keyboard.type('Coral')
-  await expect(input(page)).toHaveValue('Coral')
-  await expect(page.locator('datalist option[value="Coral pink"]')).toHaveCount(1)
+  await expect(suggestions(page)).toHaveCount(0)
+  await page.keyboard.type('cor')
+  await expect(suggestions(page)).toHaveCount(5)
+  await expect(suggestions(page).first()).toHaveText(/^Cor.*#[0-9A-F]{6}$/)
+  await page.keyboard.type('al pi')
   await expect(heading(page)).toHaveText('#70E6D2')
-  // What browsers send when a suggestion is chosen.
-  await input(page).evaluate((element) => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, 'Coral pink')
-    element.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }))
-  })
+  await suggestions(page).filter({ hasText: 'Coral pink' }).click()
   await expect(heading(page)).toHaveText('#FF6163')
   await expect(input(page)).toHaveValue('#FF6163')
+  await expect(suggestions(page)).toHaveCount(0)
   await input(page).blur()
   expect(await page.evaluate(() => history.length)).toBe(before + 1)
+})
+
+test('a pressed suggestion wins where the browser takes the focus away first', async ({ page }) => {
+  await page.goto('/')
+  await input(page).fill('coral')
+  // Imitates Safari on iOS: the field loses the focus between the press and the click.
+  const option = suggestions(page).filter({ hasText: 'Coral pink' })
+  await option.dispatchEvent('pointerdown')
+  await input(page).blur()
+  await option.dispatchEvent('click')
+  await expect(heading(page)).toHaveText('#FF6163')
+  await expect(suggestions(page)).toHaveCount(0)
+})
+
+test('suggestions work by keyboard', async ({ page }) => {
+  await page.goto('/')
+  await input(page).focus()
+  // A complete name is a colour itself, so nothing is marked and Enter takes the text.
+  await page.keyboard.type('Coral')
+  await expect(suggestions(page).first()).toHaveText('Coral#FF7F50')
+  await expect(input(page)).not.toHaveAttribute('aria-activedescendant')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  const second = suggestions(page).nth(1)
+  await expect(second).toHaveAttribute('aria-selected', 'true')
+  await expect(input(page)).toHaveAttribute('aria-activedescendant', (await second.getAttribute('id'))!)
+  const code = (await second.textContent())!.slice(-7)
+  await page.keyboard.press('Enter')
+  await expect(heading(page)).toHaveText(code)
+
+  // Part of a name is no colour, so Enter takes the marked first suggestion.
+  await input(page).fill('forest gre')
+  await page.keyboard.press('Enter')
+  await expect(heading(page)).toHaveText('#228B22')
+  await input(page).fill('blu')
+  await expect(suggestions(page)).toHaveCount(5)
+  await page.keyboard.press('Escape')
+  await expect(suggestions(page)).toHaveCount(0)
 })
 
 test('Back and Forward restore the colour', async ({ page }) => {
@@ -121,27 +160,6 @@ test('the circle in the field only shows the colour', async ({ page }) => {
   await page.goto('/')
   await expect(input(page)).toBeVisible()
   await expect(page.locator('input[type=color]')).toHaveCount(0)
-})
-
-test('a picker drag adds one history entry', async ({ page }) => {
-  await page.goto('/contrast?t=70e6d2&b=ffffff')
-  const before = await page.evaluate(() => history.length)
-  const field = page.getByRole('combobox', { name: 'Text', exact: true })
-  const picker = page.getByLabel('Text picker')
-  const drag = (type: string, value: string) => picker.evaluate((element, [name, next]) => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, next)
-    element.dispatchEvent(new Event(name!, { bubbles: true }))
-  }, [type, value])
-  for (const value of ['#112233', '#223344', '#334455']) {
-    await drag('input', value)
-    await expect(field).toHaveValue(value)
-  }
-  expect(await page.evaluate(() => history.length)).toBe(before)
-  await drag('change', '#334455')
-  await expect(page).toHaveURL(/\?t=334455&b=ffffff$/)
-  expect(await page.evaluate(() => history.length)).toBe(before + 1)
-  await page.goBack()
-  await expect(field).toHaveValue('#70E6D2')
 })
 
 const slider = (page: Page, name: string) => page.getByRole('slider', { name })
@@ -246,42 +264,9 @@ test.describe('phone at 320 px', () => {
 test.describe('Safari on iOS', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-  // Imitates the events recorded in Safari on iOS 26: input and change for every step, then blur.
-  const step = (page: Page, value: string) => page.getByLabel('Text picker').evaluate((element, next) => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, next)
-    element.dispatchEvent(new Event('input', { bubbles: true }))
-    element.dispatchEvent(new Event('change', { bubbles: true }))
-  }, value)
-  const send = (page: Page, type: string) => page.getByLabel('Text picker').dispatchEvent(type)
-
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => Object.assign(window, { GestureEvent: class {} }))
     await page.goto('/?c=3366cc')
-  })
-
-  const field = (page: Page) => page.getByRole('combobox', { name: 'Text', exact: true })
-
-  test('many steps make one history entry', async ({ page }) => {
-    await page.goto('/contrast?t=3366cc&b=ffffff')
-    const before = await page.evaluate(() => history.length)
-    await send(page, 'click')
-    for (let i = 0; i < 120; i++) await step(page, `#ff${(i + 16).toString(16)}00`)
-    await expect(field(page)).toHaveValue('#FF8700')
-    await send(page, 'blur')
-    await expect(page).toHaveURL(/\?t=ff8700&b=ffffff$/)
-    expect(await page.evaluate(() => history.length)).toBe(before + 1)
-    await page.goBack()
-    await expect(field(page)).toHaveValue('#3366CC')
-  })
-
-  test('closing without choosing leaves Back as it was', async ({ page }) => {
-    await page.goto('/contrast?t=112233&b=ffffff')
-    await send(page, 'click')
-    await send(page, 'blur')
-    await page.waitForTimeout(200)
-    await expect(field(page)).toHaveValue('#112233')
-    await page.goBack()
-    await expect(heading(page)).toHaveText('#3366CC')
   })
 
   test('the status bar gets a new element to follow for every colour', async ({ page }) => {

@@ -1,6 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import type { Hex } from '../engine'
-import type { Commit } from './usePickerCommit'
+
+/** Called once a colour is chosen. `replace` updates the current history entry instead of adding one. */
+export type Commit = (hex: Hex, options?: { replace?: boolean }) => void
 
 /** Holding an arrow key sends about 30 changes a second, and Safari allows about 100 link updates in 10 seconds. */
 const KEY_DELAY = 300

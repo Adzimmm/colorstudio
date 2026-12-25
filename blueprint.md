@@ -46,7 +46,7 @@ ColorStudio
 - Back to Library returns to the same search and the same place on the page.
 - Library has no colour of its own, so the other tabs return to the last colour used.
 - Links never contain `#`. Unknown parameters such as `utm_source` are ignored.
-- Choosing a new colour adds one browser history entry. One use of the picker, one drag of a slider or the wheel, one run of arrow keys or one press of Auto adjust adds one entry. A search adds none, because it updates the current entry. Picking from an image adds none either, so Back leaves the screen.
+- Choosing a new colour adds one browser history entry. One drag of a slider or the wheel, one run of arrow keys or one press of Auto adjust adds one entry. A search adds none, because it updates the current entry. Picking from an image adds none either, so Back leaves the screen.
 
 ## 3. Screens
 
@@ -88,7 +88,7 @@ at the top. The tabs stay at the bottom.
 - **Adjust color:** Hue, Saturation, Lightness and Temperature. The colour changes while dragging, with no Update button, and each track shows the colours its slider would give. Temperature always starts at 0 for a new colour. **CMYK for print** swaps them for Cyan, Magenta, Yellow and Black.
 - **Codes:** HEX, RGB, HSL, CMYK and OKLCH in one table. A note says that CMYK is an estimate, because printed colours depend on the printer and the paper.
 - **Related colors:** one card for each palette of colour theory. A small wheel shows where its colours sit, with the main colour as the large dot, and one sentence says what the palette is good for.
-- The input sits above the sliders, and on phones in the header. Its circle only shows the colour. On Contrast, the circle opens the browser's picker. It reads codes and names, and suggests names while typing. A suggested name applies at once; typed text waits for Enter or for leaving the field.
+- The input sits above the sliders, and on phones in the header. Its circle only shows the colour. On Contrast, the circle opens a panel with the same color wheel and a Lightness slider, below the field or above it where that has more room. It reads codes and names, and suggests up to five names with their colors while typing. For a code, these are the nearest names. A pressed suggestion applies at once; typed text waits for Enter or for leaving the field. Enter takes the marked suggestion where the text itself is not a color.
 - The nearest name shows under the code, and opens that colour. The wording says how near it is: the name alone when exact, then "Almost exactly", "Close to" or "Nearest name:".
 - Click a code to copy it. Click a swatch to make it the main colour.
 - Phone keeps all three ramps. Tapping a swatch shows its HEX with Copy and Use actions.
@@ -299,8 +299,6 @@ Found by testing on iOS 26.5. Each has a comment in the code; keep them when cha
 
 | Safari does this | So the app does this |
 |---|---|
-| Sends a picker change for every step of a drag, and Back skips entries added long after the last tap | Adds the history entry when the picker opens, then updates that one |
-| Does not submit a form on Enter while name suggestions show | Handles the Enter key itself |
 | Colours the status bar from the element at the top edge, but looks again only when it is a new element | Adds a new hidden strip there for each colour |
 | Paints a solid bar when something touches the bottom edge, and cuts off anything fixed further than about 12 px below the tabs | Keeps the tabs 12 px above the edge, with a short shadow |
 | Leaves glass clear after an animated screen change | Makes Safari draw the glass again |
@@ -325,7 +323,7 @@ Read in Apple's and WebKit's notes, not tested: images open in a worker from Saf
 11. The 50–950 scale contains the main colour exactly once and gets darker at every step, across 2,000 random colours.
 12. The sliders start at the exact colour, and dragging one adds one history entry.
 13. Dragging a slider, or on a photo of 12 megapixels, stays smooth on a processor slowed 6 times: 95% of frames within 34 ms.
-14. On iPhone, one use of the picker adds one history entry, and the status bar follows the colour.
+14. On iPhone, one drag of the wheel adds one history entry, and the status bar follows the colour.
 15. On flat colours the loupe, the code and the link all show the exact colour of the image. A photo that a phone saved sideways is read the way it is shown.
 16. No two palette colours are alike, and picking at the place of each one gives that colour, across 60 random images.
 17. One finger picks a colour without moving the page. Two fingers zoom and pick nothing.
