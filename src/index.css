@@ -199,6 +199,14 @@
     }
   }
 
+  .coffee-panel {
+    width: min(18rem, 100% - 32px);
+    max-height: calc(100dvh - var(--header) - 20px);
+    padding: 16px;
+    overflow-y: auto;
+    border-radius: 24px;
+  }
+
   /* A larger pane is thicker and hides more, so the text on it stays easy to read. */
   .export-panel,
   .drop-notice {

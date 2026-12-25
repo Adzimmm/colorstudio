@@ -216,7 +216,7 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 - The header has the logo and any field at the left, the tabs in the middle, and coffee and the menu at the right. The tabs never move between screens.
 - **Tools** holds Contrast and Image. It opens with a press or a tap, and already when a mouse is over it. A press keeps it open. On phones it opens upwards from the bar at the bottom.
 - The menu at the end of the header holds Export and "Copy link". Escape or a press elsewhere closes it.
-- "Buy me a coffee" in the header is off for now: it is faded, and says "Not available yet" under the mouse, on focus and on a tap. Later it opens Ko-fi, and nothing from Ko-fi loads in the app. Below 1280 px only its cup shows. Every screen ends with the copyright line.
+- "Buy me a coffee" in the header opens a panel with a DuitNow QR code, and a button that saves the code, because a phone cannot scan its own screen. The picture is part of the app, so nothing loads from a payment service. Below 1280 px only its cup shows. Every screen ends with the copyright line.
 - Movement only answers an action.
 - Glass turns solid when the device asks for less transparency or more contrast, and movement stops when it asks for less motion. In a Windows contrast theme, buttons and fields get real borders, and the colours being shown stay.
 - The mark is an eyedropper: in the header, the favicon (`public/favicon.svg`) and the app icon (drawn in `design/icon.svg`, exported to the PNG files in `public/`).

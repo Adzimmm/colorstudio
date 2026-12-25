@@ -2,27 +2,38 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 for (const path of ['/', '/contrast', '/image', '/library?q=coral']) {
-  test(`${path} says that coffee is not available yet, and loads nothing from outside`, async ({ page }) => {
+  test(`${path} shows the DuitNow QR code for a coffee, and loads nothing from outside`, async ({ page }) => {
     const outside: string[] = []
     page.on('request', (request) => { if (new URL(request.url()).hostname !== 'localhost') outside.push(request.url()) })
     await page.setViewportSize({ width: 320, height: 640 })
     await page.goto(path)
     const coffee = page.getByRole('button', { name: 'Buy me a coffee' })
-    // The Library waits behind the other screens with a header of its own.
-    const reason = page.getByText('Not available yet').filter({ visible: true })
-    await expect(coffee).toHaveAttribute('aria-disabled', 'true')
-    await expect(reason).toHaveCount(0)
-    await coffee.hover()
-    await expect(reason).toBeInViewport({ ratio: 1 })
-    await page.mouse.move(20, 500)
-    await expect(reason).toHaveCount(0)
-    await coffee.focus()
-    await expect(reason).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Buy me a coffee' })).toHaveCount(0)
+    const panel = page.getByRole('dialog', { name: 'Buy me a coffee' })
+    await expect(panel).toBeHidden()
+    await coffee.click()
+    const code = panel.getByRole('img', { name: 'DuitNow QR code' })
+    await expect(code).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => code.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(546)
+    await expect(panel.getByRole('link', { name: 'Save QR' })).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(coffee).toBeFocused()
     await expect(page.getByRole('main').getByText('© 2026 Adzim')).toBeVisible()
     expect(outside).toEqual([])
   })
 }
+
+test('the QR code can be saved, and its panel fits a low window', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 320 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Buy me a coffee' }).click()
+  const save = page.getByRole('link', { name: 'Save QR' })
+  await save.scrollIntoViewIfNeeded()
+  await expect(save).toBeInViewport({ ratio: 1 })
+  const download = page.waitForEvent('download')
+  await save.click()
+  expect((await download).suggestedFilename()).toBe('colorstudio-duitnow-qr.png')
+})
 
 for (const width of [320, 390, 640, 768, 1024, 1280]) {
   test(`the header stays on one line, and the color field is in its place at ${width} px`, async ({ page }) => {
@@ -144,7 +155,7 @@ test('the menu copies the link, and closes by itself, with Escape and with a pre
 
 test('the open menus are accessible', async ({ page }) => {
   await page.goto('/contrast')
-  for (const [name, menu] of [['Menu', '.header-menu'], ['Tools', '.screen-header .tools-menu']] as const) {
+  for (const [name, menu] of [['Menu', '.header-menu'], ['Buy me a coffee', '.coffee-panel'], ['Tools', '.screen-header .tools-menu']] as const) {
     await page.getByRole('button', { name }).click()
     const { violations } = await new AxeBuilder({ page }).include(menu).analyze()
     expect(violations).toEqual([])

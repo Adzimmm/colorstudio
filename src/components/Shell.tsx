@@ -86,7 +86,7 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
   const topColor = covered ? '#FFFFFF' : hero.background
   useThemeColor(topColor)
 
-  const soonId = useId()
+  const coffeeId = useId()
   const tabs = <Tabs screen={screen} hex={hex} url={url} />
 
   return (
@@ -103,18 +103,10 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
           </div>
           <div ref={refract} className="glass pointer-events-auto hidden h-12 items-center rounded-full sm:flex">{tabs}</div>
           <div className="flex justify-end gap-2 sm:flex-[1_0_0%] md:gap-3">
-            {/* Off for now. When it is ready, this is a plain link to https://ko-fi.com/adzimmm again, so nothing from there loads here. */}
-            <div className="group pointer-events-auto relative">
-              <div ref={refract} className="glass flex h-12 rounded-full">
-                {/* Not `disabled`, because then the keyboard could not reach the reason. */}
-                <button type="button" aria-disabled="true" aria-label="Buy me a coffee" aria-describedby={soonId} className={`${ACTION} cursor-not-allowed`}>
-                  <CupIcon className="size-[1.35em] opacity-40" />
-                  <span className="hidden opacity-40 xl:inline">Buy me a coffee</span>
-                </button>
-              </div>
-              <p id={soonId} role="tooltip" className="pointer-events-none invisible absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded-full bg-ink px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                Not available yet
-              </p>
+            <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
+              <button type="button" title="Buy me a coffee" aria-label="Buy me a coffee" popoverTarget={coffeeId} className={ACTION}>
+                <CupIcon className="size-[1.35em]" /><span className="hidden xl:inline">Buy me a coffee</span>
+              </button>
             </div>
             <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
               <button type="button" title="Menu" popoverTarget={menuId} className={ACTION}>
@@ -122,6 +114,7 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
               </button>
             </div>
           </div>
+          <Coffee id={coffeeId} />
           {/* The browser opens and closes it, also with Escape or a press elsewhere, and returns the focus. */}
           <div id={menuId} popover="auto" className="menu header-menu">
             {tokens && <MenuItem label="Export" icon={<CodeIcon />} opensDialog onClick={() => setExporting(true)} />}
@@ -158,6 +151,22 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
 
       {exporting && tokens && <ExportPanel groups={tokens} topColor={topColor} onClose={() => setExporting(false)} />}
     </>
+  )
+}
+
+const QR = `${import.meta.env.BASE_URL}duitnow-qr.png`
+
+/** A code for paying by DuitNow. It is part of the app, so nothing loads from a payment service. */
+function Coffee({ id }: { id: string }) {
+  return (
+    <div id={id} popover="auto" role="dialog" aria-label="Buy me a coffee" className="menu header-menu coffee-panel">
+      <p className="font-semibold">Buy me a coffee</p>
+      <p className="mt-1 mb-4 text-sm text-soft">Scan with any Malaysian banking app or eWallet.</p>
+      <img src={QR} alt="DuitNow QR code" width="546" height="610" className="mx-auto h-auto w-full max-w-56" />
+      {/* A phone cannot scan its own screen. */}
+      <p className="mt-4 mb-2 text-sm text-soft">On your phone? Save the QR, then open it in your banking app.</p>
+      <a href={QR} download="colorstudio-duitnow-qr.png" className="flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-medium text-white">Save QR</a>
+    </div>
   )
 }
 
