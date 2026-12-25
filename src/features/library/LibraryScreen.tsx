@@ -85,7 +85,7 @@ export function LibraryScreen({ query, family, onFamily }: Props) {
 
       <p className="mx-auto max-w-6xl px-4 pt-8 text-sm text-soft sm:px-6">
         Names come from CSS, the <Source href="https://xkcd.com/color/rgb/">xkcd color survey</Source> and{' '}
-        <Source href="https://github.com/meodai/color-names">color-names</Source> by David Aerne (<Source href="/licenses.txt">license</Source>).
+        <Source href="https://github.com/meodai/color-names">color-names</Source> by David Aerne (<Source href={`${import.meta.env.BASE_URL}licenses.txt`}>license</Source>).
       </p>
     </>
   )

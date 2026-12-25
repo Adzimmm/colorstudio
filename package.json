@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "BASE_PATH=/ColorStudio/ npm run build && cd dist && cp index.html contrast.html && cp index.html image.html && cp index.html library.html",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

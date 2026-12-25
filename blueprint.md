@@ -270,7 +270,7 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 | Images | The browser's own canvas, in a worker, so the page never stands still while a photo opens |
 | Tests | Vitest for colour rules, Playwright for screens |
 | Offline | PWA |
-| Hosting | Any static host with HTTPS, to be chosen. It must serve `index.html` for `/contrast`, `/image` and `/library`, at the root of a domain. |
+| Hosting | GitHub Pages, https://adzimmm.github.io/ColorStudio/, published by `.github/workflows/pages.yml` after every push to `main`. `npm run build:pages` makes a page for each screen, so that links open directly. Any other static host works with `npm run build`, when it serves `index.html` for `/contrast`, `/image` and `/library`. |
 
 ```
 src/
@@ -340,7 +340,7 @@ Read in Apple's and WebKit's notes, not tested: images open in a worker from Saf
 9. Image screen
 10. Colour theory palettes, CMYK and a larger Library
 
-All ten are done. Next is choosing a host.
+All ten are done, and the app is published.
 
 ## 9. Sources and limits
 

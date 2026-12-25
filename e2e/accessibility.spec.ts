@@ -82,6 +82,8 @@ test('the sheet makes room for what the keyboard reaches', async ({ page }) => {
   }
   await page.mouse.wheel(0, 2000)
   await expect.poll(() => page.evaluate(() => scrollY + innerHeight - document.documentElement.scrollHeight)).toBeGreaterThan(-1)
+  // Chrome glides for a moment after a wheel, and would carry on over what the keyboard does.
+  await page.waitForTimeout(600)
   expect(await covered()).toBe(true)
   await page.keyboard.press('Shift+Tab')
   await expect(page.getByRole('slider', { name: 'Down' })).toBeFocused()

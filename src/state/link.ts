@@ -4,6 +4,9 @@ import { FAMILIES, parseColor, type Family, type Hex } from '../engine'
 export const DEFAULT_COLOR: Hex = '#70E6D2'
 export const DEFAULT_BACKGROUND: Hex = '#FFFFFF'
 
+/** The folder that the app is served from, as `/ColorStudio`. Empty at the root of a domain. */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
 const CHANGE_EVENT = 'colorstudio:link'
 
 export type Route = {
@@ -27,11 +30,11 @@ function readColor(params: URLSearchParams, name: string, fallback: Hex) {
 
 /**
  * Reads `/?c=70e6d2`, `/contrast?t=70e6d2&b=ffffff`, `/image?c=70e6d2` or `/library?q=sea&f=blue`.
- * Every other parameter is ignored.
+ * Every other parameter is ignored. The folder of the app may come first.
  */
-export function readRoute(pathname: string, search: string): Route {
+export function readRoute(pathname: string, search: string, base = BASE): Route {
   const params = new URLSearchParams(search)
-  const path = pathname.replace(/\/+$/, '')
+  const path = (pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname).replace(/\/+$/, '')
   if (path === '/contrast') {
     const text = readColor(params, 't', DEFAULT_COLOR)
     const background = readColor(params, 'b', DEFAULT_BACKGROUND)
@@ -54,15 +57,15 @@ export function readRoute(pathname: string, search: string): Route {
 // Links never contain `#`, because browsers would treat the rest as a page position.
 const digits = (hex: Hex) => hex.slice(1).toLowerCase()
 
-export const colorUrl = (hex: Hex) => `/?c=${digits(hex)}`
-export const contrastUrl = (text: Hex, background: Hex) => `/contrast?t=${digits(text)}&b=${digits(background)}`
-export const imageUrl = (hex: Hex) => `/image?c=${digits(hex)}`
+export const colorUrl = (hex: Hex) => `${BASE}/?c=${digits(hex)}`
+export const contrastUrl = (text: Hex, background: Hex) => `${BASE}/contrast?t=${digits(text)}&b=${digits(background)}`
+export const imageUrl = (hex: Hex) => `${BASE}/image?c=${digits(hex)}`
 
 export function libraryUrl(query = '', family: Family | null = null): string {
   const params = new URLSearchParams()
   if (query) params.set('q', query)
   if (family) params.set('f', family)
-  return params.size > 0 ? `/library?${params}` : '/library'
+  return params.size > 0 ? `${BASE}/library?${params}` : `${BASE}/library`
 }
 
 function routeUrl(route: Route): string {

@@ -9,7 +9,7 @@ export function enableOffline(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('/sw.js')
+      const registration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
       // Fails without a connection, which is fine: the saved version keeps working.
       const check = () => registration.update().catch(() => {})
       check()

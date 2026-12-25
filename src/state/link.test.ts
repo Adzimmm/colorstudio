@@ -53,3 +53,9 @@ it('never writes a # into links', () => {
   expect(contrastUrl('#FF0000', '#FFFFFF')).toBe('/contrast?t=ff0000&b=ffffff')
   expect(imageUrl('#4A9C8E')).toBe('/image?c=4a9c8e')
 })
+
+it('reads links inside the folder that the app is served from', () => {
+  expect(readRoute('/ColorStudio/contrast', '?t=112233&b=ffffff', '/ColorStudio')).toMatchObject({ screen: 'contrast', text: '#112233' })
+  expect(readRoute('/ColorStudio/', '?c=112233', '/ColorStudio')).toMatchObject({ screen: 'color', hex: '#112233' })
+  expect(readRoute('/ColorStudio/library/', '', '/ColorStudio')).toMatchObject({ screen: 'library' })
+})
