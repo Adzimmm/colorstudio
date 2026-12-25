@@ -1,21 +1,22 @@
 import { memo, useDeferredValue, useId, useLayoutEffect, useMemo, useRef, type ComponentPropsWithRef } from 'react'
-import { Link } from '../../components/Link'
+import { useCopy } from '../../components/copy'
 import { CrossIcon, SearchIcon } from '../../components/icons'
 import { refract } from '../../components/glass'
-import { COLOR_NAMES, FAMILIES, labelOn, searchNames, type Family, type NamedColor } from '../../engine'
-import { colorUrl } from '../../state/link'
+import { byTone, COLOR_NAMES, FAMILIES, labelOn, searchNames, type Family, type NamedColor, type Tone } from '../../engine'
 
 const LABELS: Record<Family, string> = {
   red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', teal: 'Teal',
   blue: 'Blue', purple: 'Purple', pink: 'Pink', brown: 'Brown', neutral: 'Neutral',
 }
 
+const TONE_LABELS: Record<Tone, string> = { light: 'Light', soft: 'Soft', medium: 'Medium', vivid: 'Vivid', dark: 'Dark' }
+
 /** One clear example of each family, for its button. */
 const SAMPLES: Record<Family, string> = {
   red: '#E5342C', orange: '#FF9230', yellow: '#FFD02E', green: '#35B558', teal: '#19AFB5',
   blue: '#2A7DE1', purple: '#8F4FD6', pink: '#FF7FA8', brown: '#93663F', neutral: '#8E8E93',
 }
-const BY_FAMILY = FAMILIES.map((id) => ({ id, colors: COLOR_NAMES.filter((color) => color.family === id) }))
+const BY_FAMILY = FAMILIES.map((id) => ({ id, tones: byTone(COLOR_NAMES.filter((color) => color.family === id)) }))
 const ALL_SAMPLE = `conic-gradient(${[...FAMILIES.slice(0, 8), FAMILIES[0]].map((family) => SAMPLES[family]).join(', ')})`
 
 /** After a reload or Back, the browser looks for the old place in the page, so the page needs its full height at once. */
@@ -77,10 +78,11 @@ export function LibraryScreen({ query, family, onFamily }: Props) {
         <p className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
           No name matches “{shownQuery.trim()}”{family && ` in ${LABELS[family]}`}. Try a shorter word, or a code like #70E6D2.
         </p>
-      ) : browsing && !family ? (
-        (all ? BY_FAMILY : BY_FAMILY.slice(0, 1)).map(({ id, colors }) => <Wall key={id} title={LABELS[id]} colors={colors} />)
+      ) : browsing ? (
+        BY_FAMILY.filter(({ id }, index) => (family ? id === family : all || index === 0))
+          .map(({ id, tones }) => <FamilyWall key={id} title={LABELS[id]} tones={tones} />)
       ) : (
-        <Wall title={family && browsing ? LABELS[family] : 'Results'} hideTitle colors={colors} />
+        <section aria-label="Results" className="pt-6"><Tiles colors={colors} /></section>
       )}
 
       <p className="mx-auto max-w-6xl px-4 pt-8 text-sm text-soft sm:px-6">
@@ -122,31 +124,40 @@ function FamilyPicker({ family, onFamily }: Pick<Props, 'family' | 'onFamily'>) 
   )
 }
 
-interface WallProps {
-  title: string
-  hideTitle?: boolean
-  colors: readonly NamedColor[]
-}
-
-/** Colours edge to edge, each with its own name on it. */
-const Wall = memo(({ title, hideTitle, colors }: WallProps) => {
+/** One family, split by tone, so that colours that go together are together. */
+const FamilyWall = memo(({ title, tones }: { title: string; tones: (typeof BY_FAMILY)[number]['tones'] }) => {
   const id = useId()
   return (
     <section aria-labelledby={id} className="pt-6">
-      <h2 id={id} className={hideTitle ? 'sr-only' : 'mx-auto mb-3 max-w-6xl px-4 text-lg font-bold tracking-tight sm:px-6'}>
-        {title} {!hideTitle && <span className="text-sm font-normal tracking-normal text-soft">{colors.length}</span>}
+      <h2 id={id} className="mx-auto max-w-6xl px-4 text-lg font-bold tracking-tight sm:px-6">
+        {title} <span className="text-sm font-normal tracking-normal text-soft">{tones.reduce((sum, { colors }) => sum + colors.length, 0)}</span>
       </h2>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7.75rem),1fr))]">
-        {colors.map(({ name, hex }) => (
-          <li key={name} className="tile">
-            <Link href={colorUrl(hex)} grows style={{ background: hex, color: labelOn(hex) }}
-              className="flex h-full min-h-24 flex-col justify-end p-3 ring-current/70 ring-inset hover:ring-2 focus-visible:relative focus-visible:z-10">
-              <span className="text-sm leading-tight font-semibold">{name}</span>
-              <span className="mt-0.5 text-xs tabular-nums">{hex}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {tones.map(({ tone, colors }) => (
+        <div key={tone}>
+          <h3 className="mx-auto max-w-6xl px-4 pt-4 pb-2 text-sm font-medium sm:px-6">
+            {TONE_LABELS[tone]} <span className="font-normal text-soft">{colors.length}</span>
+          </h3>
+          <Tiles colors={colors} />
+        </div>
+      ))}
     </section>
+  )
+})
+
+/** Colours edge to edge, each with its own name on it. A press copies the code. */
+const Tiles = memo(({ colors }: { colors: readonly NamedColor[] }) => {
+  const copy = useCopy()
+  return (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7.75rem),1fr))]">
+      {colors.map(({ name, hex }) => (
+        <li key={name} className="tile">
+          <button type="button" aria-label={`Copy ${name} ${hex}`} onClick={() => copy(hex)} style={{ background: hex, color: labelOn(hex) }}
+            className="relative flex h-full min-h-24 w-full flex-col items-start justify-end p-3 text-left ring-current/70 ring-inset hover:ring-2 focus-visible:z-10">
+            <span className="text-sm leading-tight font-semibold">{name}</span>
+            <span className="mt-0.5 text-xs tabular-nums">{hex}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 })

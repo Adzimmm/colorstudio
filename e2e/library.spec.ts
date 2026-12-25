@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const search = (page: Page) => page.getByRole('searchbox', { name: 'Search names' })
-const tiles = (page: Page) => page.getByRole('main').getByRole('listitem').getByRole('link')
+const tiles = (page: Page) => page.getByRole('main').getByRole('listitem').getByRole('button')
 const pages = (page: Page) => page.evaluate(() => history.length)
 
 test('lists every name by family', async ({ page }) => {
@@ -52,14 +52,16 @@ test('shows one family, and explains an empty result', async ({ page }) => {
 })
 
 for (const [path, query] of [['/library', ''], ['/library?q=green', 'green']] as const) {
-  test(`opens a colour, and Back returns to the same place in ${path}`, async ({ page }) => {
+  test(`Back returns to the same place in ${path}`, async ({ page }) => {
     await page.goto(path)
-    const tile = page.getByRole('link', { name: 'Forest green #228B22' })
+    const tile = page.getByRole('button', { name: 'Copy Forest green #228B22' })
     await tile.scrollIntoViewIfNeeded()
     const position = await page.evaluate(() => scrollY)
     expect(position).toBeGreaterThan(200)
-    await tile.click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('#228B22')
+    // With the mouse itself, because click() first scrolls the page for a link in the sticky header.
+    const link = (await page.getByRole('link', { name: 'Color', exact: true }).boundingBox())!
+    await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('#70E6D2')
     await expect(page.getByRole('main')).toBeFocused()
     expect(await page.evaluate(() => scrollY)).toBe(0)
     await page.goBack()
@@ -95,6 +97,27 @@ for (const width of [640, 768, 1280]) {
   })
 }
 
+test('a press copies the code, and the copy sign shows under the mouse', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/library?q=coral')
+  const tile = page.getByRole('button', { name: 'Copy Coral #FF7F50' })
+  const sign = () => tile.evaluate((element) => getComputedStyle(element, '::after').opacity)
+  expect(await sign()).toBe('0')
+  await tile.hover()
+  expect(await sign()).toBe('1')
+  await tile.click()
+  await expect(page.getByText('Copied #FF7F50')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('#FF7F50')
+  await expect(page).toHaveURL(/\/library\?q=coral$/)
+})
+
+test('splits a family by tone', async ({ page }) => {
+  await page.goto('/library?f=blue')
+  await expect(page.getByRole('main').getByRole('heading', { level: 3 })).toHaveText([/^Light \d+$/, /^Soft \d+$/, /^Vivid \d+$/, /^Dark \d+$/])
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(/^Blue 296$/)
+  await expect(tiles(page)).toHaveCount(296)
+})
+
 test('says where the names come from', async ({ page }) => {
   await page.goto('/library')
   await expect(page.getByRole('link', { name: 'color-names' })).toHaveAttribute('href', 'https://github.com/meodai/color-names')
@@ -104,7 +127,7 @@ test('says where the names come from', async ({ page }) => {
 
 test('the focus ring of a tile is not cut off', async ({ page }) => {
   await page.goto('/library?q=coral')
-  const tile = page.getByRole('link', { name: /^Coral #/ })
+  const tile = page.getByRole('button', { name: /^Copy Coral #/ })
   await tile.focus()
   await expect(page.locator('.tile').filter({ has: tile })).toHaveCSS('content-visibility', 'visible')
 })

@@ -151,7 +151,7 @@ test.describe('text at 200% on a 320 px phone', () => {
 
   test('fits /library', async ({ page }) => {
     await open(page, '/library')
-    const tile = page.getByRole('link', { name: 'Blanched almond #FFEBCD' })
+    const tile = page.getByRole('button', { name: 'Copy Blanched almond #FFEBCD' })
     await tile.scrollIntoViewIfNeeded()
     expect(await tile.evaluate((element) => element.scrollWidth <= element.clientWidth), 'shows the whole name').toBe(true)
   })

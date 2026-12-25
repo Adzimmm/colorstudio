@@ -43,7 +43,7 @@ ColorStudio
 - "Open" above either colour on Contrast opens it in Color. On narrow fields only its arrow shows.
 - "Open in Color" on Image opens the picked colour in Color. The image stays open until the page is reloaded or closed.
 - The link on Image holds only the picked colour, never the image. With an image open, Copy link gives the link of that colour in Color.
-- A colour in Library opens in Color. Back returns to the same search and the same place on the page.
+- Back to Library returns to the same search and the same place on the page.
 - Library has no colour of its own, so the other tabs return to the last colour used.
 - Links never contain `#`. Unknown parameters such as `utm_source` are ignored.
 - Choosing a new colour adds one browser history entry. One use of the picker, one slider drag, one run of arrow keys or one press of Auto adjust adds one entry. A search adds none, because it updates the current entry. Picking from an image adds none either, so Back leaves the screen.
@@ -174,6 +174,7 @@ Desktop
 │  ◉ All  ● Red  ● Orange  ● Yellow  …  ● Brown  ● Neutral                 │
 │                                                                          │
 │  Red 187                                                                 │
+│  Soft 47                                                                 │
 │■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■│
 │■■ tiles, edge to edge ■■■■( ⌕ Name or code          )■■■■■■■■■■■■■■■■■■■■│
 └──────────────────────────────────────────────────────────────────────────┘
@@ -181,7 +182,8 @@ Desktop
 Phone: two or three tiles per row. The families scroll sideways.
 ```
 
-- Ten families, each sorted light to dark: red, orange, yellow, green, teal, blue, purple, pink, brown, neutral.
+- Ten families: red, orange, yellow, green, teal, blue, purple, pink, brown, neutral. Each is split by tone: Light, Soft, Vivid and Dark, or Light, Medium and Dark for neutral. Inside a tone, neighbours look alike.
+- A press on a colour copies its code. The copy sign shows under the mouse, and always on touch screens.
 - The search floats as glass in the middle at the bottom, also while scrolling. On phones it is in the header, so the tabs and the keyboard leave room for the results. Typing returns to the top, where the results start.
 - Search runs while typing. Words can be in any order, and "grey" and "gray" are the same, and accents and apostrophes can be left out. Exact names come first, then names that start with the text.
 - A colour code in the search shows the 24 nearest names.
@@ -212,7 +214,7 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 - **Tools** holds Contrast and Image. It opens with a press or a tap, and already when a mouse is over it. A press keeps it open. On phones it opens upwards from the bar at the bottom.
 - The menu at the end of the header holds Export and "Copy link". Escape or a press elsewhere closes it.
 - "Buy me a coffee" in the header opens Ko-fi. Below 1280 px only its cup shows. It never pops up, and nothing from Ko-fi loads in the app. Every screen ends with the copyright line.
-- Movement only answers an action. A pressed colour grows into the top of the Color screen.
+- Movement only answers an action.
 - Glass turns solid when the device asks for less transparency or more contrast, and movement stops when it asks for less motion. In a Windows contrast theme, buttons and fields get real borders, and the colours being shown stay.
 - The mark is an eyedropper: in the header, the favicon (`public/favicon.svg`) and the app icon (drawn in `design/icon.svg`, exported to the PNG files in `public/`).
 - Chrome and Edge also bend the page at the edge of the glass. Safari and Firefox cannot do that, so they show the same glass without the bend.

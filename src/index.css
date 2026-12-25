@@ -349,6 +349,30 @@
     contain-intrinsic-height: auto 6rem;
   }
 
+  /* The copy sign. Drawn here and not as an element, because there are thousands of tiles. */
+  .tile > button::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.75' y='8.75' width='11' height='11' rx='2.75'/%3E%3Cpath d='M15.250 8.750V7A2.750 2.750 0 0 0 12.500 4.250H7A2.750 2.750 0 0 0 4.250 7v5.500A2.750 2.750 0 0 0 7 15.250h1.750'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0;
+  }
+
+  .tile > button:is(:hover, :focus-visible)::after {
+    opacity: 1;
+  }
+
+  /* A finger cannot hover, so there it is always there, but quiet. */
+  @media (hover: none) {
+    .tile > button::after {
+      opacity: 0.6;
+    }
+  }
+
   /* The track shows where the slider leads, and the thumb shows the colour now. */
   .slider {
     --thumb: 28px;
@@ -476,19 +500,6 @@
  * an element with a name cannot blur what is behind it, which would turn off the glass.
  */
 [data-moving] .tab-marker { view-transition-name: tab; }
-[data-moving="zoom"] .hero { view-transition-name: hero; }
-[data-moving="zoom"] .sheet { view-transition-name: sheet; }
-[data-moving="zoom"] .screen-header { view-transition-name: header; }
-[data-moving="zoom"] .screen-tabs { view-transition-name: tabs; }
-
-/* Afterwards Safari leaves the glass unblurred until its container is composited again, so that changes here. */
-[data-moving="zoom"] :is(.screen-header, .screen-tabs) { will-change: transform; }
-
-/* The pressed sample becomes the hero. Only its colour grows, because its small text would stretch. */
-[data-growing] {
-  view-transition-name: hero;
-  color: transparent !important;
-}
 
 /* Auto adjust shows what it changes. Set by transition.ts, for that one change only. */
 [data-gliding] :is(.hero, .hero [style], .glides) {
@@ -503,31 +514,6 @@
 ::view-transition-old(*),
 ::view-transition-new(*) {
   animation-duration: 0.25s;
-}
-
-/* Otherwise the arriving sheet would cover them until the end. */
-::view-transition-group(header),
-::view-transition-group(tabs),
-::view-transition-group(tab) {
-  z-index: 1;
-}
-
-::view-transition-old(hero),
-::view-transition-new(hero) {
-  height: 100%;
-  object-fit: cover;
-  object-position: 0 100%;
-}
-
-::view-transition-new(sheet):only-child {
-  animation: rise 0.45s var(--ease-spring);
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(6rem);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

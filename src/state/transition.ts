@@ -4,18 +4,14 @@ let current: ViewTransition | null = null
 
 /**
  * Changes the page with a short animation where the browser can, and at once where it cannot.
- * `sample` grows into the colour at the top of the next screen. index.css holds the movements.
+ * index.css holds the movements.
  */
-export function animate(update: () => void, sample?: HTMLElement): void {
+export function animate(update: () => void): void {
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return update()
   const root = document.documentElement
-  root.dataset.moving = sample ? 'zoom' : 'fade'
-  sample?.toggleAttribute('data-growing', true)
+  root.dataset.moving = ''
 
-  const transition = document.startViewTransition(() => {
-    sample?.removeAttribute('data-growing')
-    flushSync(update)
-  })
+  const transition = document.startViewTransition(() => flushSync(update))
   current = transition
   transition.finished.finally(() => {
     // A newer animation may have started, and it still needs the attribute.
