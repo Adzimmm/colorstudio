@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Choice } from '../../components/Choice'
 import { CheckIcon, CrossIcon } from '../../components/icons'
 import type { Hex } from '../../engine'
@@ -94,7 +94,7 @@ export function ExportPanel({ groups, topColor, onClose }: Props) {
         {output ? (
           <>
             <pre tabIndex={0} aria-label="Code preview" className="min-h-28 flex-1 overflow-auto rounded-3xl bg-white/80 p-4 font-mono text-xs">
-              <code ref={code}>{output}</code>
+              <code ref={code}><WithSamples text={output} /></code>
             </pre>
             <button type="button" onClick={copy} className="button button-primary min-h-12.5 shrink-0">
               {status === 'Copied' ? <><CheckIcon />Copied</> : 'Copy'}
@@ -109,3 +109,13 @@ export function ExportPanel({ groups, topColor, onClose }: Props) {
     </dialog>
   )
 }
+
+/** Shows each colour next to its code. The samples hold no text, so selecting the code still copies only the code. */
+const WithSamples = ({ text }: { text: string }) =>
+  text.split(/(#[0-9A-F]{6})/).map((part, i) =>
+    i % 2 === 0 ? part : (
+      <Fragment key={i}>
+        <span aria-hidden="true" className="mr-1.5 inline-block size-[1em] rounded-[0.25em] align-[-0.125em] ring-1 ring-black/20 ring-inset" style={{ background: part }} />
+        {part}
+      </Fragment>
+    ))

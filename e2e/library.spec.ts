@@ -5,8 +5,8 @@ const tiles = (page: Page) => page.getByRole('main').getByRole('listitem').getBy
 const pages = (page: Page) => page.evaluate(() => history.length)
 
 test('lists every name by family', async ({ page }) => {
-  await page.goto('/names')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Names')
+  await page.goto('/library')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Library')
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(10)
   await expect(page.getByText('838 names', { exact: true })).toBeVisible()
   await expect(tiles(page)).toHaveCount(838)
@@ -14,23 +14,23 @@ test('lists every name by family', async ({ page }) => {
 })
 
 test('searches while typing, in one history entry', async ({ page }) => {
-  await page.goto('/names')
+  await page.goto('/library')
   const before = await pages(page)
   await search(page).pressSequentially('light cor')
   await expect(page.getByText('1 name', { exact: true })).toBeVisible()
   await expect(tiles(page)).toHaveText([/Light coral\s*#F08080/])
-  await expect(page).toHaveURL(/\/names\?q=light\+cor$/)
+  await expect(page).toHaveURL(/\/library\?q=light\+cor$/)
   expect(await pages(page)).toBe(before)
   await page.reload()
   await expect(search(page)).toHaveValue('light cor')
   await expect(tiles(page)).toHaveCount(1)
   await page.getByRole('button', { name: 'Clear search' }).click()
   await expect(tiles(page)).toHaveCount(838)
-  await expect(page).toHaveURL(/\/names$/)
+  await expect(page).toHaveURL(/\/library$/)
 })
 
 test('finds the names nearest to a code', async ({ page }) => {
-  await page.goto('/names')
+  await page.goto('/library')
   await search(page).fill('rgb(51, 102, 204)')
   await expect(page.getByText('The 24 names closest to #3366CC')).toBeVisible()
   await expect(tiles(page)).toHaveCount(24)
@@ -38,19 +38,19 @@ test('finds the names nearest to a code', async ({ page }) => {
 })
 
 test('shows one family, and explains an empty result', async ({ page }) => {
-  await page.goto('/names')
+  await page.goto('/library')
   await page.getByRole('radio', { name: 'Teal' }).check({ force: true })
   await expect(page.getByText('60 teal names')).toBeVisible()
-  await expect(page).toHaveURL(/\/names\?f=teal$/)
+  await expect(page).toHaveURL(/\/library\?f=teal$/)
   await search(page).fill('coral')
   await expect(page.getByText('No name matches “coral” in Teal.')).toBeVisible()
   await page.getByRole('radio', { name: 'All' }).check({ force: true })
   await expect(tiles(page).first()).toContainText('Coral')
-  await expect(page).toHaveURL(/\/names\?q=coral$/)
+  await expect(page).toHaveURL(/\/library\?q=coral$/)
 })
 
 test('opens a colour, and Back returns to the same place', async ({ page }) => {
-  await page.goto('/names?q=green')
+  await page.goto('/library?q=green')
   const tile = page.getByRole('link', { name: 'Forest green #228B22' })
   await tile.scrollIntoViewIfNeeded()
   const position = await page.evaluate(() => scrollY)
@@ -64,10 +64,17 @@ test('opens a colour, and Back returns to the same place', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(position)
 })
 
+test('the focus ring of a tile is not cut off', async ({ page }) => {
+  await page.goto('/library?q=coral')
+  const tile = page.getByRole('link', { name: /^Coral #/ })
+  await tile.focus()
+  await expect(page.locator('.tile').filter({ has: tile })).toHaveCSS('content-visibility', 'visible')
+})
+
 test('the other tabs keep the last colour', async ({ page }) => {
   await page.goto('/?c=3366cc')
-  await page.getByRole('link', { name: 'Names', exact: true }).click()
-  await expect(page).toHaveURL(/\/names$/)
+  await page.getByRole('link', { name: 'Library', exact: true }).click()
+  await expect(page).toHaveURL(/\/library$/)
   await page.getByRole('link', { name: 'Contrast', exact: true }).click()
   await expect(page).toHaveURL(/\/contrast\?t=3366cc&b=ffffff$/)
 })
@@ -76,7 +83,7 @@ test.describe('phone at 320 px', () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true })
 
   test('fits, shows the chosen family and closes the keyboard', async ({ page }) => {
-    await page.goto('/names?f=neutral')
+    await page.goto('/library?f=neutral')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
     await expect(page.getByText('Neutral', { exact: true }).first()).toBeInViewport({ ratio: 1 })
     await search(page).fill('white')

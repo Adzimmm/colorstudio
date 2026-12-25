@@ -88,6 +88,18 @@ export function nearestNames(hex: Hex, count: number): NameMatch[] {
     .slice(0, count)
 }
 
+/** The one named colour that looks most like `hex`. Fast enough to follow a slider. */
+export function nearestName(hex: Hex): NameMatch {
+  const [l, a, b] = lab(hex)
+  let best = ENTRIES[0]!
+  let distance = Infinity
+  for (const color of ENTRIES) {
+    const next = Math.hypot(color.lab[0] - l, color.lab[1] - a, color.lab[2] - b)
+    if (next < distance) [best, distance] = [color, next]
+  }
+  return { color: best, distance }
+}
+
 /** Finds a colour by its exact name, ignoring case, spaces and "grey" spelling. */
 export function colorByName(text: string): Hex | null {
   const wanted = simplify(text).replace(/ /g, '')

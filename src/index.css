@@ -66,7 +66,7 @@
     @apply text-base text-ink antialiased;
   }
 
-  button, label:has(input), summary {
+  button, label:has(input), input[type="range"], summary {
     @apply cursor-pointer;
   }
 
@@ -82,6 +82,14 @@
 }
 
 @layer components {
+  /* The colour stays in place while the sheet slides over it. */
+  .hero {
+    position: sticky;
+    /* In a window that is too low for all of it, it moves up first. The 48px are for the tab bar on phones. */
+    top: min(0px, 100svh - var(--height, 0px) - 48px);
+    margin-top: calc(var(--header) * -1);
+  }
+
   /*
    * The blur and the lit edge are separate layers, because an element with a backdrop filter
    * hides the page from any filter inside it. glass.ts sets --refraction where the browser can bend light.
@@ -151,7 +159,8 @@
   }
 
   /* A larger pane is thicker and hides more, so the text on it stays easy to read. */
-  .export-panel {
+  .export-panel,
+  .drop-notice {
     --tint: rgb(250 250 252 / 0.86);
     --blur: 28px;
   }
@@ -219,6 +228,128 @@
 
   [data-over="dark"] .tab-marker {
     background: rgb(255 255 255 / 0.26);
+  }
+
+  /* Stands for "nothing here" behind transparent images. */
+  .checkerboard {
+    background: conic-gradient(var(--color-line) 25%, var(--color-white) 0 50%, var(--color-line) 0 75%, var(--color-white) 0) 0 0 / 16px 16px;
+  }
+
+  /* Shows where in the image the colour was picked. */
+  .marker {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border: 3px solid var(--color-white);
+    border-radius: 999px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 2px 8px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(0 0 0 / 0.25);
+    pointer-events: none;
+  }
+
+  /* Its middle is placed by Loupe, above everything else on the page. */
+  .loupe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  .loupe-lens {
+    position: absolute;
+    top: -70px;
+    left: -70px;
+    display: grid;
+    /* The canvas is larger than the lens. With a fixed track it stays centred and sticks out on every side. */
+    grid-template: 140px / 140px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px var(--color-white), 0 0 0 9px var(--picked), 0 0 0 10px rgb(0 0 0 / 0.3), 0 12px 32px 4px rgb(0 0 0 / 0.3);
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    > canvas {
+      max-width: none;
+      image-rendering: pixelated;
+    }
+  }
+
+  /* The one cell that is picked. Safari draws a canvas over anything beside it that has no position. */
+  .loupe-cell {
+    position: relative;
+    box-shadow: 0 0 0 1px var(--color-white), 0 0 0 2px rgb(0 0 0 / 0.7);
+  }
+
+  .loupe-code {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 1px 4px rgb(0 0 0 / 0.2);
+    color: var(--color-ink);
+    font-size: min(var(--text-xs), 18px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+    transform: translateX(-50%);
+  }
+
+  /* The browser skips tiles that are off screen, so the Library opens quickly. The focused one may draw outside itself. */
+  .tile:not(:focus-within) {
+    content-visibility: auto;
+    contain-intrinsic-height: auto 6rem;
+  }
+
+  /* The track shows where the slider leads, and the thumb shows the colour now. */
+  .slider {
+    --thumb: 28px;
+    height: 44px;
+    appearance: none;
+    border-radius: 999px;
+    background: none;
+    /* Lets a finger still scroll the page up and down from here. */
+    touch-action: pan-y;
+    forced-color-adjust: none;
+
+    &::-webkit-slider-runnable-track {
+      height: var(--thumb);
+      border-radius: 999px;
+      background: var(--track);
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+    }
+
+    &::-moz-range-track {
+      height: var(--thumb);
+      border-radius: 999px;
+      background: var(--track);
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--thumb);
+      height: var(--thumb);
+      border: 3px solid var(--color-white);
+      border-radius: 999px;
+      background: var(--color);
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(0 0 0 / 0.25);
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      width: var(--thumb);
+      height: var(--thumb);
+      border: 3px solid var(--color-white);
+      border-radius: 999px;
+      background: var(--color);
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(0 0 0 / 0.25);
+    }
   }
 
   .button {
@@ -353,9 +484,13 @@
   }
 }
 
-/* Windows contrast themes remove shadows and backgrounds, so the shapes need real borders. */
+/* Windows contrast themes remove shadows and replace colours. So the shapes need real borders, and the colours that are shown must stay. */
 @media (forced-colors: active) {
   .glass, .lens, .thumb, .button {
     border: 1px solid;
+  }
+
+  [style*='background'], .loupe {
+    forced-color-adjust: none;
   }
 }

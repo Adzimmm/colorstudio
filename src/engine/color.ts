@@ -35,18 +35,20 @@ function inSrgb(l: number, c: number, h: number): boolean {
   return [r, g, b].every((v) => v >= -GAMUT_EPSILON && v <= 1 + GAMUT_EPSILON)
 }
 
+/** The strongest chroma up to `limit` that sRGB can show. No sRGB colour goes above 0.33. */
+export function maxChroma(l: number, h: number, limit = 0.4): number {
+  if (inSrgb(l, limit, h)) return limit
+  let low = 0
+  let high = limit
+  for (let i = 0; i < 20; i++) {
+    const mid = (low + high) / 2
+    if (inSrgb(l, mid, h)) low = mid
+    else high = mid
+  }
+  return low
+}
+
 /** Converts to HEX. A colour outside sRGB loses chroma, never lightness or hue. */
 export function fromLch({ l, c, h }: Lch): Hex {
-  let chroma = c
-  if (!inSrgb(l, c, h)) {
-    let low = 0
-    let high = c
-    for (let i = 0; i < 20; i++) {
-      const mid = (low + high) / 2
-      if (inSrgb(l, mid, h)) low = mid
-      else high = mid
-    }
-    chroma = low
-  }
-  return formatHex({ mode: 'oklch', l, c: chroma, h }).toUpperCase() as Hex
+  return formatHex({ mode: 'oklch', l, c: maxChroma(l, h, c), h }).toUpperCase() as Hex
 }

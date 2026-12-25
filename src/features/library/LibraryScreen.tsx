@@ -49,7 +49,7 @@ interface Props {
   onFamily: (family: Family | null) => void
 }
 
-export function NamesScreen({ query, family, onFamily }: Props) {
+export function LibraryScreen({ query, family, onFamily }: Props) {
   // Typing stays smooth while a long list redraws.
   const shownQuery = useDeferredValue(query)
   const result = useMemo(() => searchNames(shownQuery), [shownQuery])
@@ -59,7 +59,7 @@ export function NamesScreen({ query, family, onFamily }: Props) {
   return (
     <>
       <div className="mx-auto max-w-6xl px-4 pt-3 sm:px-6 sm:pt-8">
-        <h1 className="text-2xl font-bold tracking-tight">Names</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Library</h1>
         <p aria-live="polite" className="mt-1 text-sm text-soft">
           {result.kind === 'nearest' ? `The ${colors.length} names closest to ${result.hex}` : count(colors.length, family)}
         </p>
@@ -125,7 +125,7 @@ function Wall({ title, hideTitle, colors }: { title: string; hideTitle?: boolean
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7.75rem),1fr))]">
         {colors.map(({ name, hex }) => (
-          <li key={name}>
+          <li key={name} className="tile">
             <Link href={colorUrl(hex)} grows style={{ background: hex, color: labelOn(hex) }}
               className="flex h-full min-h-24 flex-col justify-end p-3 ring-current/70 ring-inset hover:ring-2 focus-visible:relative focus-visible:z-10">
               <span className="text-sm leading-tight font-semibold">{name}</span>

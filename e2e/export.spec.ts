@@ -25,7 +25,7 @@ test('groups can be switched off', async ({ page }) => {
   await panel(page).getByLabel('Tints').uncheck({ force: true })
   await expect(code(page)).not.toContainText('tint')
   await expect(code(page)).toContainText('--color-shade-7: #0D2722;')
-  for (const name of ['Main color', 'Shades', 'Tones']) await panel(page).getByLabel(name).uncheck({ force: true })
+  for (const name of ['Main color', 'Scale 50–950', 'Shades', 'Tones']) await panel(page).getByLabel(name).uncheck({ force: true })
   await expect(panel(page).getByText('Choose at least one group to export.')).toBeVisible()
   await expect(panel(page).getByRole('button', { name: 'Copy' })).toBeHidden()
 })

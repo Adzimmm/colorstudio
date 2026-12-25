@@ -95,6 +95,56 @@ test('a picker drag adds one history entry', async ({ page }) => {
   await expect(heading(page)).toHaveText('#70E6D2')
 })
 
+const slider = (page: Page, name: string) => page.getByRole('slider', { name })
+const entries = (page: Page) => page.evaluate(() => history.length)
+
+test('dragging a slider changes the colour live, in one history entry', async ({ page }) => {
+  await page.goto('/?c=3366cc')
+  const before = await entries(page)
+  const box = (await slider(page, 'Lightness').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, { steps: 8 })
+  const live = await heading(page).textContent()
+  expect(live).not.toBe('#3366CC')
+  expect(await entries(page)).toBe(before)
+  await page.mouse.up()
+  await expect(page).toHaveURL(`/?c=${live!.slice(1).toLowerCase()}`)
+  expect(await entries(page)).toBe(before + 1)
+  await page.goBack()
+  await expect(heading(page)).toHaveText('#3366CC')
+  await expect(slider(page, 'Lightness')).toHaveValue('53')
+})
+
+test('sliders work by keyboard, with one history entry for a run of keys', async ({ page }) => {
+  await page.goto('/?c=808080')
+  const before = await entries(page)
+  await slider(page, 'Temperature').focus()
+  for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowRight')
+  await expect(slider(page, 'Temperature')).toHaveAttribute('aria-valuetext', '20 warmer')
+  const warm = (await heading(page).textContent())!
+  await expect(page).toHaveURL(`/?c=${warm.slice(1).toLowerCase()}`)
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Tab')
+  await expect(page).not.toHaveURL(`/?c=${warm.slice(1).toLowerCase()}`)
+  expect(await entries(page)).toBe(before + 1)
+  await page.goBack()
+  await expect(heading(page)).toHaveText('#808080')
+  await expect(slider(page, 'Temperature')).toHaveValue('0')
+})
+
+test('sliders keep their place when the colour turns grey', async ({ page }) => {
+  await page.goto('/?c=3366cc')
+  await slider(page, 'Saturation').focus()
+  await page.keyboard.press('Home')
+  await page.waitForTimeout(400)
+  await expect(slider(page, 'Hue')).toHaveValue('262')
+  await page.keyboard.press('End')
+  const hue = await slider(page, 'Hue').inputValue()
+  expect(hue).toBe('262')
+  await expect(heading(page)).not.toHaveText('#3366CC')
+})
+
 test('copies codes and the share link', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')

@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type SyntheticEvent } from 'react'
+import { memo, useId, useRef, useState, type SyntheticEvent } from 'react'
 import { colorByName, COLOR_NAMES, parseColor, readColor, type Hex } from '../engine'
 import { refract } from './glass'
 import { usePickerCommit, type Commit } from './usePickerCommit'
@@ -9,9 +9,9 @@ const NAME_LIST = 'color-names'
 const SORTED_NAMES = COLOR_NAMES.map((color) => color.name).toSorted()
 
 /** The names that every ColorInput suggests while typing. Put it on the page once. */
-export const NameSuggestions = () => (
+export const NameSuggestions = memo(() => (
   <datalist id={NAME_LIST}>{SORTED_NAMES.map((name) => <option key={name} value={name} />)}</datalist>
-)
+))
 
 interface Props {
   /** Accessible name; the picker is called `<label> picker`. */

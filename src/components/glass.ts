@@ -54,6 +54,9 @@ function drawMap(width: number, height: number, radius: number, bezel: number): 
 
 let created = 0
 
+/** Drawing the map is slow, so glass that keeps changing size waits this long, and only blurs meanwhile. */
+const SETTLE_DELAY = 150
+
 /** Use as a ref on a glass element. */
 export function refract(element: HTMLElement | null): (() => void) | undefined {
   if (!element || !CAN_REFRACT) return
@@ -63,7 +66,7 @@ export function refract(element: HTMLElement | null): (() => void) | undefined {
   svg.style.cssText = 'position:absolute;width:0;height:0'
   document.body.append(svg)
 
-  const observer = new ResizeObserver(() => {
+  const draw = () => {
     const { offsetWidth: width, offsetHeight: height } = element
     if (width === 0 || height === 0) return
     const radius = Math.min(Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, width / 2, height / 2)
@@ -74,9 +77,22 @@ export function refract(element: HTMLElement | null): (() => void) | undefined {
       <feDisplacementMap in="SourceGraphic" in2="map" scale="${2 * MAX_SHIFT * bezel}" xChannelSelector="R" yChannelSelector="G"/>
     </filter>`
     element.style.setProperty('--refraction', `url(#${id})`)
+  }
+  let drawn = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const observer = new ResizeObserver(() => {
+    clearTimeout(timer)
+    if (!drawn) {
+      drawn = true
+      return draw()
+    }
+    // The old map would bend the light in the wrong places.
+    element.style.removeProperty('--refraction')
+    timer = setTimeout(draw, SETTLE_DELAY)
   })
   observer.observe(element)
   return () => {
+    clearTimeout(timer)
     observer.disconnect()
     svg.remove()
   }

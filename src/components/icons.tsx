@@ -11,6 +11,17 @@ function Icon(props: SVGProps<SVGSVGElement>) {
 type Props = { className?: string }
 type TabProps = Props & { filled: boolean }
 
+/** The app's mark, the same eyedropper as the app icon. The tube is filled in the text colour. */
+export const DropperIcon = (props: Props) => (
+  <Icon {...props}>
+    <g transform="rotate(45 12 12)">
+      <path fill="currentColor" d="M10 5.750V3.250a2 2 0 0 1 4 0v2.500z" />
+      <path strokeWidth="2.250" d="M7.750 7.250h8.500" />
+      <path d="M9.250 8.500v8.250c0 1.500 1.500 2 2 3.500l.75 2 .75-2c.5-1.500 2-2 2-3.500V8.500" />
+      <path fill="currentColor" stroke="none" d="M9.250 13h5.500v3.750c0 1.500-1.500 2-2 3.500l-.75 2-.75-2c-.5-1.500-2-2-2-3.500z" />
+    </g>
+  </Icon>
+)
 export const DropIcon = ({ filled, ...props }: TabProps) => (
   <Icon {...props} fill={filled ? 'currentColor' : 'none'}><path d="M12 3.25s6.25 6.4 6.25 10.9a6.25 6.25 0 0 1-12.5 0c0-4.500 6.250-10.900 6.250-10.900z" /></Icon>
 )
@@ -18,6 +29,18 @@ export const ContrastIcon = ({ filled, ...props }: TabProps) => filled ? (
   <Icon {...props} fill="currentColor" stroke="none"><path fillRule="evenodd" d="M12 2.875a9.125 9.125 0 1 0 0 18.250 9.125 9.125 0 0 0 0-18.250zM12 6.250a5.750 5.750 0 0 0 0 11.500z" /></Icon>
 ) : (
   <Icon {...props}><circle cx="12" cy="12" r="8.250" /><path fill="currentColor" stroke="none" d="M12 6.250a5.750 5.750 0 0 1 0 11.500z" /></Icon>
+)
+export const ImageIcon = ({ filled, ...props }: TabProps) => filled ? (
+  <Icon {...props} fill="currentColor" stroke="none">
+    <path fillRule="evenodd" d="M2.875 15.3V8.25A3.875 3.875 0 0 1 6.75 4.375h10.5a3.875 3.875 0 0 1 3.875 3.875v6.88l-4.09-3.93a2.475 2.475 0 0 0-3.46.04l-2.4 2.4-1.14-1.03a2.475 2.475 0 0 0-3.09-.19zM8.375 7.375a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5z" />
+    <path d="M3.17 17.23l4.79-3.38a.725.725 0 0 1 .9.06l2.37 2.15 3.58-3.58a.725.725 0 0 1 1.02-.01l4.99 4.79a3.875 3.875 0 0 1-3.57 2.365H6.75a3.875 3.875 0 0 1-3.58-2.395z" />
+  </Icon>
+) : (
+  <Icon {...props}>
+    <rect x="3.75" y="5.25" width="16.5" height="13.5" rx="3" />
+    <circle cx="8.375" cy="9.125" r="1.625" fill="currentColor" stroke="none" />
+    <path d="M4 15.58l3.45-2.44a1.6 1.6 0 0 1 2 .12l1.75 1.59 2.99-2.99a1.6 1.6 0 0 1 2.24-.02l3.57 3.42" />
+  </Icon>
 )
 export const BookIcon = ({ filled, ...props }: TabProps) => filled ? (
   <Icon {...props} fill="currentColor" stroke="none">

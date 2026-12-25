@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorByName, COLOR_NAMES, FAMILIES, nearestNames, readColor, searchNames } from './index'
+import { colorByName, COLOR_NAMES, FAMILIES, nearestName, nearestNames, readColor, searchNames } from './index'
 
 const names = (text: string) => searchNames(text).colors.map((color) => color.name)
 
@@ -39,6 +39,12 @@ describe('colour names', () => {
 })
 
 describe('nearestNames', () => {
+  it('agrees with the quick search for one name', () => {
+    for (const hex of ['#70E6D2', '#3366CC', '#808080', '#010203', '#FEFEFE'] as const) {
+      expect(nearestName(hex)).toEqual(nearestNames(hex, 1)[0])
+    }
+  })
+
   it('finds a named colour itself', () => {
     for (const { hex } of COLOR_NAMES) {
       const [match] = nearestNames(hex, 1)

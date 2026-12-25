@@ -1,96 +1,73 @@
 import { useMemo } from 'react'
+import { Codes } from '../../components/Codes'
 import { Link } from '../../components/Link'
 import { Ramp } from '../../components/Ramp'
-import { useCopy } from '../../components/copy'
-import { CheckIcon, ChevronIcon, CopyIcon, CrossIcon, WarnIcon } from '../../components/icons'
+import { Swatches } from '../../components/Swatches'
+import { CheckIcon, ChevronIcon, CrossIcon, WarnIcon } from '../../components/icons'
 import {
-  checkContrast, COLOR_NAMES, formatCodes, inverse, relatedColors, shades, tints, tones,
-  type ContrastResult, type Hex,
+  checkContrast, inverse, relatedColors, shades, tints, tones, type ContrastResult, type Hex,
 } from '../../engine'
+import type { Commit } from '../../components/usePickerCommit'
 import { contrastUrl, DEFAULT_BACKGROUND } from '../../state/link'
+import { AdjustPanel } from './AdjustPanel'
 
 interface Props {
   hex: Hex
-  onUse: (hex: Hex) => void
+  /** Called while a slider is being dragged. */
+  onPreview: (hex: Hex) => void
+  onCommit: Commit
 }
 
-export function ColorScreen({ hex, onUse }: Props) {
-  const copy = useCopy()
+export function ColorScreen({ hex, onPreview, onCommit }: Props) {
+  const onUse = (next: Hex) => onCommit(next)
   const view = useMemo(() => {
     const related = relatedColors(hex)
-    const codes = formatCodes(hex)
-    const css = COLOR_NAMES.filter((color) => color.hex === hex && color.css)
     return {
-      codes: [
-        ['HEX', codes.hex], ['RGB', codes.rgb], ['HSL', codes.hsl], ['OKLCH', codes.oklch],
-        ...css.map((color) => ['CSS name', color.css!] as const),
-      ] as const,
       ramps: [['Tints', tints(hex)], ['Shades', shades(hex)], ['Tones', tones(hex)]] as const,
       neutral: related === null,
       related: [
-        ...(related ? [['Complementary', related.complementary] as const] : []),
-        ['Inverse', inverse(hex)] as const,
+        // The soft hyphen only shows where the colours are too narrow for the whole word.
+        ...(related ? [{ label: 'Comple\u00ADmentary', hex: related.complementary }] : []),
+        { label: 'Inverse', hex: inverse(hex) },
         ...(related
-          ? ([
-              ['Analogous −30°', related.analogous[0]], ['Analogous +30°', related.analogous[1]],
-              ['Triadic 120°', related.triadic[0]], ['Triadic 240°', related.triadic[1]],
-            ] as const)
+          ? [
+              { label: 'Analogous −30°', hex: related.analogous[0] }, { label: 'Analogous +30°', hex: related.analogous[1] },
+              { label: 'Triadic 120°', hex: related.triadic[0] }, { label: 'Triadic 240°', hex: related.triadic[1] },
+            ]
           : []),
       ],
     }
   }, [hex])
 
   return (
-    <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-x-8 lg:grid-cols-[23.5rem_minmax(0,1fr)] lg:gap-x-12">
-      <ul aria-label="Codes" className="self-start divide-y divide-line rounded-3xl bg-fill px-4">
-        {view.codes.map(([name, code]) => (
-          <li key={code}>
-            <button type="button" onClick={() => copy(code)}
-              className="flex min-h-12.5 w-full items-center gap-3 rounded-lg py-2 text-left text-sm">
-              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
-                <span className="text-soft"><span className="sr-only">Copy </span>{name} </span>
-                <span className="ml-auto min-w-0 text-right font-medium tracking-[-0.01em] wrap-anywhere tabular-nums">{code}</span>
-              </span>
-              <CopyIcon className="size-[1.2em] text-soft" />
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[23.5rem_minmax(0,1fr)] lg:gap-x-12">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-1">
+        <AdjustPanel hex={hex} onPreview={onPreview} onCommit={onCommit} />
 
-      <div className="min-w-0 space-y-6 md:col-span-2 md:row-start-2 lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        {view.ramps.map(([name, colors]) => <Ramp key={name} name={name} colors={colors} onUse={onUse} />)}
+        <div className="self-start md:max-lg:mt-8.5"><Codes hex={hex} /></div>
+
+        <section aria-labelledby="contrast" className="min-w-0 md:col-span-2 lg:col-span-1">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
+            <h2 id="contrast" className="font-semibold">Contrast as text</h2>
+            <Link href={contrastUrl(hex, DEFAULT_BACKGROUND)} className="-mr-1 flex min-h-8 items-center gap-0.5 rounded-lg text-sm text-soft hover:text-ink">
+              Check contrast<ChevronIcon className="size-[1em]" />
+            </Link>
+          </div>
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
+            <ContrastTile hex={hex} background="#FFFFFF" name="On white" />
+            <ContrastTile hex={hex} background="#000000" name="On black" />
+          </ul>
+        </section>
       </div>
 
-      <section aria-labelledby="contrast" className="min-w-0 md:col-start-2 md:row-start-1 lg:col-start-1 lg:row-start-2">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
-          <h2 id="contrast" className="font-semibold">Contrast as text</h2>
-          <Link href={contrastUrl(hex, DEFAULT_BACKGROUND)} className="-mr-1 flex min-h-8 items-center gap-0.5 rounded-lg text-sm text-soft hover:text-ink">
-            Check contrast<ChevronIcon className="size-[1em]" />
-          </Link>
-        </div>
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
-          <ContrastTile hex={hex} background="#FFFFFF" name="On white" />
-          <ContrastTile hex={hex} background="#000000" name="On black" />
-        </ul>
-      </section>
-
-      <section aria-labelledby="related" className="min-w-0 md:col-span-2">
-        <h2 id="related" className="mb-3 font-semibold">Related colors</h2>
-        {view.neutral && <p className="mb-3 text-sm text-soft">No related hues for a neutral color</p>}
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.75rem),1fr))] gap-x-3 gap-y-5 md:grid-cols-6 md:gap-x-5">
-          {view.related.map(([name, color]) => (
-            <li key={name} className="min-w-0">
-              <button type="button" title={`Use ${color}`} aria-label={`Use ${color}, ${name}`} onClick={() => onUse(color)}
-                className="block aspect-5/4 w-full rounded-[1.375rem]" style={{ background: color }} />
-              <p className="mt-2 text-xs font-medium">{name}</p>
-              <button type="button" aria-label={`Copy ${color}`} onClick={() => copy(color)}
-                className="min-h-6 rounded-md text-xs text-soft tabular-nums hover:text-ink">
-                {color}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="min-w-0 space-y-6">
+        {view.ramps.map(([name, colors]) => <Ramp key={name} name={name} colors={colors} onUse={onUse} />)}
+        <section aria-labelledby="related" className="min-w-0 pt-3">
+          <h2 id="related" className="mb-3 font-semibold">Related colors</h2>
+          {view.neutral && <p className="mb-3 text-sm text-soft">No related hues for a neutral color</p>}
+          <Swatches items={view.related} onUse={(swatch) => onUse(swatch.hex)} />
+        </section>
+      </div>
     </div>
   )
 }

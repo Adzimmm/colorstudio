@@ -2,7 +2,7 @@ import { converter, formatHex } from 'culori'
 import { describe, expect, it } from 'vitest'
 import {
   CONTRAST_TARGETS, checkContrast, contrastRatio, fixContrast, formatCodes, formatRatio, fromLch,
-  inverse, parseColor, relatedColors, shades, tints, toLch, tones, type Hex,
+  inverse, mixColor, parseColor, readMix, relatedColors, scale, shades, tints, toLch, tones, type Hex,
 } from './index'
 
 /** Seeded, so a failure can be repeated. */
@@ -99,6 +99,51 @@ describe('ramps', () => {
   it('handles black and white', () => {
     expect(new Set(shades('#000000'))).toEqual(new Set(['#000000']))
     expect(new Set(tints('#FFFFFF'))).toEqual(new Set(['#FFFFFF']))
+  })
+})
+
+describe('scale', () => {
+  it('has the Tailwind steps, with the main colour at the nearest one', () => {
+    expect(scale('#70E6D2').map(({ step }) => step)).toEqual([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950])
+    expect(scale('#70E6D2')[3]).toEqual({ step: 300, hex: '#70E6D2' })
+    expect(scale('#3366CC')[7]).toEqual({ step: 700, hex: '#3366CC' })
+    expect(scale('#FFFFFF')[0]!.hex).toBe('#FFFFFF')
+    expect(scale('#000000')[10]!.hex).toBe('#000000')
+  })
+
+  it('keeps the main colour, gets darker at every step, and is never stronger than the main colour', () => {
+    for (const hex of randomColors(2000, 5)) {
+      const steps = scale(hex)
+      expect(steps.filter((step) => step.hex === hex).length, hex).toBe(1)
+      const lch = steps.map((step) => toLch(step.hex))
+      for (let i = 1; i < lch.length; i++) expect(lch[i]!.l, hex).toBeLessThan(lch[i - 1]!.l)
+      for (const { c } of lch) expect(c, hex).toBeLessThan(toLch(hex).c + 0.006)
+    }
+  })
+})
+
+describe('sliders', () => {
+  it('start at the colour itself', () => {
+    for (const hex of randomColors(2000, 6)) expect(mixColor(readMix(hex))).toBe(hex)
+    for (const hex of ['#FFFFFF', '#000000', '#808080', '#0000FF', '#FFFF00'] as const) expect(mixColor(readMix(hex))).toBe(hex)
+  })
+
+  it('make a colour warmer or cooler, including grey', () => {
+    for (const hex of ['#808080', '#70E6D2', '#3366CC'] as const) {
+      const mix = readMix(hex)
+      const [r, , b] = channels(hex) as [number, number, number]
+      const [warmR, , warmB] = channels(mixColor({ ...mix, temperature: 60 })) as [number, number, number]
+      const [coolR, , coolB] = channels(mixColor({ ...mix, temperature: -60 })) as [number, number, number]
+      expect(warmR - warmB, hex).toBeGreaterThan(r - b)
+      expect(coolR - coolB, hex).toBeLessThan(r - b)
+    }
+  })
+
+  it('end at grey, black and white', () => {
+    const mix = readMix('#3366CC')
+    expect(toLch(mixColor({ ...mix, saturation: 0 })).c).toBeLessThan(0.005)
+    expect(mixColor({ ...mix, lightness: 0 })).toBe('#000000')
+    expect(mixColor({ ...mix, lightness: 100 })).toBe('#FFFFFF')
   })
 })
 

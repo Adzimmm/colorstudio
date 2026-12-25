@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <path fill="#0D2722" d="M0 0h512v512H0z"/>
+  <!-- Source of the PNG icons in public/. Everything stays inside the middle 80%, which Android may crop to. -->
+  <g transform="translate(256 256) scale(1.150) rotate(45) translate(-256 -256)">
+    <rect x="210" y="84" width="92" height="124" rx="46" fill="#fff"/>
+    <rect x="176" y="186" width="160" height="44" rx="22" fill="#fff"/>
+    <path fill="#fff" d="M204 220h104v116c0 34-22 42-32 66l-8 22a13 13 0 0 1-24 0l-8-22c-10-24-32-32-32-66z"/>
+    <path fill="#EFFCF9" d="M224 230h64v34h-64z"/>
+    <path fill="#ADF0E3" d="M224 264h64v36h-64z"/>
+    <path fill="#70E6D2" d="M224 300h64v36h-64z"/>
+    <path fill="#428D81" d="M224 336h64c0 24-20 34-30 58l-2 6-2-6c-10-24-30-34-30-58z"/>
+  </g>
+</svg>

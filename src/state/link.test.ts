@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorUrl, contrastUrl, namesUrl, readRoute } from './link'
+import { colorUrl, contrastUrl, imageUrl, libraryUrl, readRoute } from './link'
 
 describe('readRoute', () => {
   it.each([
@@ -25,20 +25,31 @@ describe('readRoute', () => {
   })
 
   it.each([
+    ['', '#70E6D2', false],
+    ['?c=4a9c8e&utm_source=x', '#4A9C8E', false],
+    ['?c=nope', '#70E6D2', true],
+  ])('reads Image %j', (search, hex, invalid) => {
+    const expected = { screen: 'image', hex, invalid }
+    expect(readRoute('/image', search)).toEqual(expected)
+    expect(readRoute('/image/', search)).toEqual(expected)
+  })
+
+  it.each([
     ['', '', null],
     ['?q=sea+green&f=green&utm_source=x', 'sea green', 'green'],
     ['?f=nope', '', null],
-  ])('reads Names %j', (search, query, family) =>
-    expect(readRoute('/names', search)).toEqual({ screen: 'names', query, family, invalid: false }))
+  ])('reads Library %j', (search, query, family) =>
+    expect(readRoute('/library', search)).toEqual({ screen: 'library', query, family, invalid: false }))
 })
 
-it('Names links keep any search text', () => {
-  const [path, search] = namesUrl('#3366cc & 100%', 'blue').split('?')
+it('Library links keep any search text', () => {
+  const [path, search] = libraryUrl('#3366cc & 100%', 'blue').split('?')
   expect(readRoute(path!, `?${search}`)).toMatchObject({ query: '#3366cc & 100%', family: 'blue' })
-  expect(namesUrl()).toBe('/names')
+  expect(libraryUrl()).toBe('/library')
 })
 
 it('never writes a # into links', () => {
   expect(colorUrl('#FF0000')).toBe('/?c=ff0000')
   expect(contrastUrl('#FF0000', '#FFFFFF')).toBe('/contrast?t=ff0000&b=ffffff')
+  expect(imageUrl('#4A9C8E')).toBe('/image?c=4a9c8e')
 })

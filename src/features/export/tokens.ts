@@ -1,4 +1,4 @@
-import { shades, tints, tones, type Hex } from '../../engine'
+import { scale, shades, tints, tones, type Hex } from '../../engine'
 
 export interface TokenGroup {
   id: string
@@ -24,9 +24,24 @@ export function colorTokens(hex: Hex): TokenGroup[] {
   return [
     // Not "base": in Tailwind, `--color-base` would turn the `text-base` font size into a colour.
     { id: 'main', label: 'Main color', tokens: [{ path: ['main'], hex }] },
+    // Not "main", because in JSON that name already holds a single colour.
+    {
+      id: 'brand', label: 'Scale 50–950',
+      tokens: scale(hex).map(({ step, hex: color }) => ({ path: ['brand', String(step)], hex: color })),
+    },
     rampGroup('tint', 'Tints', tints(hex)),
     rampGroup('shade', 'Shades', shades(hex)),
     rampGroup('tone', 'Tones', tones(hex)),
+  ]
+}
+
+/** The main colour has the same name as on Color, so the code stays the same when a picked colour is opened there. */
+export function imageTokens(hex: Hex, palette: readonly Hex[]): TokenGroup[] {
+  const picked: TokenGroup = { id: 'main', label: 'Picked color', tokens: [{ path: ['main'], hex }] }
+  if (palette.length === 0) return [picked]
+  return [
+    picked,
+    { id: 'palette', label: 'Palette', tokens: palette.map((color, i) => ({ path: ['palette', String(i + 1)], hex: color })) },
   ]
 }
 

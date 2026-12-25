@@ -10,12 +10,12 @@ export default defineConfig({
     VitePWA({
       // src/offline.ts registers the service worker and checks for new versions.
       injectRegister: false,
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
         name: 'ColorStudio',
         short_name: 'ColorStudio',
-        description: 'Enter one color and get its name, tints, shades, tones, contrast checks and code.',
+        description: 'Enter a color, or pick one from an image, and get its name, tints, shades, tones, contrast checks and code.',
         lang: 'en',
         start_url: '/',
         display: 'standalone',

@@ -12,7 +12,8 @@ export type Route = {
 } & (
   | { screen: 'color'; hex: Hex }
   | { screen: 'contrast'; text: Hex; background: Hex }
-  | { screen: 'names'; query: string; family: Family | null }
+  | { screen: 'image'; hex: Hex }
+  | { screen: 'library'; query: string; family: Family | null }
 )
 
 export type Screen = Route['screen']
@@ -24,7 +25,10 @@ function readColor(params: URLSearchParams, name: string, fallback: Hex) {
   return { hex: hex ?? fallback, invalid: hex === null }
 }
 
-/** Reads `/?c=70e6d2`, `/contrast?t=70e6d2&b=ffffff` or `/names?q=sea&f=blue`. Every other parameter is ignored. */
+/**
+ * Reads `/?c=70e6d2`, `/contrast?t=70e6d2&b=ffffff`, `/image?c=70e6d2` or `/library?q=sea&f=blue`.
+ * Every other parameter is ignored.
+ */
 export function readRoute(pathname: string, search: string): Route {
   const params = new URLSearchParams(search)
   const path = pathname.replace(/\/+$/, '')
@@ -36,9 +40,11 @@ export function readRoute(pathname: string, search: string): Route {
       invalid: text.invalid || background.invalid,
     }
   }
-  if (path === '/names') {
+  // Only the picked colour is in the link. The image itself never leaves the device.
+  if (path === '/image') return { screen: 'image', ...readColor(params, 'c', DEFAULT_COLOR) }
+  if (path === '/library') {
     return {
-      screen: 'names', invalid: false, query: params.get('q') ?? '',
+      screen: 'library', invalid: false, query: params.get('q') ?? '',
       family: FAMILIES.find((family) => family === params.get('f')) ?? null,
     }
   }
@@ -50,18 +56,20 @@ const digits = (hex: Hex) => hex.slice(1).toLowerCase()
 
 export const colorUrl = (hex: Hex) => `/?c=${digits(hex)}`
 export const contrastUrl = (text: Hex, background: Hex) => `/contrast?t=${digits(text)}&b=${digits(background)}`
+export const imageUrl = (hex: Hex) => `/image?c=${digits(hex)}`
 
-export function namesUrl(query = '', family: Family | null = null): string {
+export function libraryUrl(query = '', family: Family | null = null): string {
   const params = new URLSearchParams()
   if (query) params.set('q', query)
   if (family) params.set('f', family)
-  return params.size > 0 ? `/names?${params}` : '/names'
+  return params.size > 0 ? `/library?${params}` : '/library'
 }
 
 function routeUrl(route: Route): string {
   if (route.screen === 'color') return colorUrl(route.hex)
   if (route.screen === 'contrast') return contrastUrl(route.text, route.background)
-  return namesUrl(route.query, route.family)
+  if (route.screen === 'image') return imageUrl(route.hex)
+  return libraryUrl(route.query, route.family)
 }
 
 /** Opens `url` in a new browser history entry, or in the current one, unless it already shows the same thing. */
