@@ -136,6 +136,16 @@ test('the circle in a field opens a wheel that changes the pair live, in one his
   await expect(field(page, 'Text')).toHaveValue('#3366CC')
 })
 
+test('the wheel panel resets only its own colour to white, and stays open', async ({ page }) => {
+  await page.goto('/contrast?t=3366cc&b=112233')
+  await page.getByRole('button', { name: 'Background color wheel' }).click()
+  const panel = page.getByRole('dialog', { name: 'Background color' })
+  await panel.getByRole('button', { name: 'Reset to white' }).click()
+  await expect(page).toHaveURL('/contrast?t=3366cc&b=ffffff')
+  await expect(field(page, 'Background')).toHaveValue('#FFFFFF')
+  await expect(panel).toBeVisible()
+})
+
 test('the wheel panel works by keyboard', async ({ page }) => {
   await page.goto('/contrast?t=3366cc&b=ffffff')
   const button = page.getByRole('button', { name: 'Background color wheel' })
@@ -143,6 +153,8 @@ test('the wheel panel works by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter')
   const brightness = page.getByRole('dialog', { name: 'Background color' }).getByRole('slider', { name: 'Brightness' })
   await expect(brightness).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Reset to white' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(brightness).toBeFocused()
   await page.keyboard.press('ArrowLeft')

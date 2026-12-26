@@ -237,6 +237,21 @@ test('the complementary colour is on the opposite side of the wheel', async ({ p
   await expectMarker(page, 40, 0.75)
 })
 
+test('the wheel resets to white, in one history entry', async ({ page }) => {
+  await page.goto('/?c=3366cc')
+  const before = await page.evaluate(() => history.length)
+  const reset = page.getByRole('button', { name: 'Reset to white' })
+  await reset.click()
+  await expect(heading(page)).toHaveText('#FFFFFF')
+  await expect(page).toHaveURL('/?c=ffffff')
+  await expectMarker(page, 0, 0)
+  // White is white already.
+  await reset.click()
+  expect(await page.evaluate(() => history.length)).toBe(before + 1)
+  await page.goBack()
+  await expect(heading(page)).toHaveText('#3366CC')
+})
+
 test('the wheel also finds a colour from black', async ({ page }) => {
   await page.goto('/?c=000000')
   await wheel(page).scrollIntoViewIfNeeded()
