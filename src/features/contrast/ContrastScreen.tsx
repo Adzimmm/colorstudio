@@ -98,7 +98,7 @@ export function ContrastScreen({ text, background, onPreview, onCommit }: Props)
           </div>
           <p className="mt-1 text-sm text-soft">{goal.rule} at least {goal.minimum}:1 (WCAG&nbsp;{goal.level}). {fixed && !limits.darker && !limits.lighter && explain(side, fixed[side] === pair[side])}</p>
           {fixed || undo ? (
-            <button type="button" onClick={(event) => adjust(event.timeStamp)} className={`button mt-4 w-full ${undo ? '' : 'button-primary'}`}>
+            <button type="button" onClick={(event) => adjust(event.timeStamp)} className={`button mt-4 w-full ${undo ? '' : 'button-calling'}`}>
               {undo ? 'Undo' : 'Auto adjust'}
             </button>
           ) : <p className="mt-4 flex min-h-11 items-center justify-center rounded-full bg-fill px-5 text-sm text-soft">Nothing to adjust</p>}

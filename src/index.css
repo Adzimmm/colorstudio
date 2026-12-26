@@ -207,6 +207,65 @@
     border-radius: 24px;
   }
 
+  /* As large as the window, but only its card can be pressed. */
+  .guide {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    background: none;
+
+    &::backdrop {
+      display: none;
+    }
+  }
+
+  /* Everything around it is its shadow. */
+  .guide-light {
+    position: fixed;
+    outline: 2px solid var(--color-white);
+    box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.55);
+    transition: 0.45s var(--ease-spring);
+    transition-property: top, left, width, height, border-radius;
+  }
+
+  /* A speech bubble. Guide.tsx places it, and says which side has the tail and where. */
+  .guide-bubble {
+    position: fixed;
+    width: min(21rem, 100% - 24px);
+    max-height: calc(100% - 24px);
+    padding: 16px;
+    border-radius: 24px;
+    background: var(--color-white);
+    color: var(--color-ink);
+    filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.25));
+    transition: 0.45s var(--ease-spring);
+    transition-property: top, left;
+
+    /* Only a very low window or very large text needs this. Scrolling would cut off the tail. */
+    @media (height < 14rem) {
+      overflow-y: auto;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 20px;
+      height: 20px;
+      margin: -10px;
+      border-radius: 4px;
+      background: inherit;
+      transform: rotate(45deg);
+    }
+
+    &[data-side="top"]::before { top: 2px; left: var(--tail); }
+    &[data-side="bottom"]::before { top: calc(100% - 2px); left: var(--tail); }
+    &[data-side="left"]::before { top: var(--tail); left: 2px; }
+    &[data-side="right"]::before { top: var(--tail); left: calc(100% - 2px); }
+  }
+
   /* A larger pane is thicker and hides more, so the text on it stays easy to read. */
   .export-panel,
   .drop-notice {
@@ -458,6 +517,41 @@
 
   .button-primary {
     @apply bg-ink text-white hover:bg-black active:bg-black;
+  }
+
+  /* Glows and sends out ripples while there is something to fix. Only transform and opacity move, which costs the browser little. */
+  .button-calling {
+    @apply bg-focus text-white hover:bg-[#0066cc] active:bg-[#0066cc];
+    position: relative;
+    isolation: isolate;
+    box-shadow: 0 0 20px 2px rgb(0 113 227 / 0.5);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--color-focus);
+      opacity: 0;
+      pointer-events: none;
+      animation: ripple 2.6s ease-out infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+
+    &::after {
+      animation-delay: 0.6s;
+    }
+  }
+
+  /* The button is much wider than high, so this reaches about as far on every side. */
+  @keyframes ripple {
+    from { opacity: 0.45; transform: none; }
+    60%, to { opacity: 0; transform: scale(1.05, 1.55); }
   }
 
   .choice {

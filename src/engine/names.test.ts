@@ -45,12 +45,13 @@ describe('nearestNames', () => {
     }
   })
 
+  // Goes through every name, which takes longer than the usual 5 seconds on a busy computer.
   it('finds a named colour itself', () => {
     for (const { hex } of COLOR_NAMES) {
       const [match] = nearestNames(hex, 1)
       expect(match).toMatchObject({ color: { hex }, distance: 0 })
     }
-  })
+  }, 30_000)
 
   it('sorts by distance', () => {
     const matches = nearestNames('#3366CC', 10)

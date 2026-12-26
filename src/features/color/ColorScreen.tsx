@@ -45,7 +45,9 @@ export function ColorScreen({ hex, field, onPreview, onCommit }: Props) {
       </div>
 
       <div className="min-w-0 space-y-6">
-        {ramps.map(([name, colors]) => <Ramp key={name} name={name} colors={colors} onUse={onUse} />)}
+        <div data-guide="ramps" className="space-y-6">
+          {ramps.map(([name, colors]) => <Ramp key={name} name={name} colors={colors} onUse={onUse} />)}
+        </div>
         <Harmonies hex={hex} onUse={onUse} />
       </div>
     </div>

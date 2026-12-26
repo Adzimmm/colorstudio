@@ -128,7 +128,7 @@ The page is for people who have never heard of contrast. From top to bottom it s
 
 - The answer is in words: "Hard to read" below 3:1, "Only clear when large" below 4.5:1, then "Easy to read", and "Very easy to read" from 7:1. The ratio stands next to it.
 - **Goal:** Headings (3:1), Body text (4.5:1) or Extra clear (7:1). Each one shows whether the pair reaches it. Body text is chosen first. The WCAG level, AA or AAA, appears only in the sentence below the result. On Color, each contrast tile lists what the color is good for: Body text, Headings, Icons.
-- **Auto adjust** reaches the goal in one press, with the smallest change of lightness. It changes the text, or the background when that is chosen under Change. Where that is not enough it changes the other colour, or both, and says so before it is pressed. There is always an answer.
+- **Auto adjust** reaches the goal in one press, with the smallest change of lightness. It changes the text, or the background when that is chosen under Change. Where that is not enough it changes the other colour, or both, and says so before it is pressed. There is always an answer. While there is something to fix, the button is blue, glows and sends out soft ripples. With less motion it only glows.
 - Before and After stand side by side, already before the press. Afterwards the button says Undo, and the browser Back button does the same. A double click counts as one press.
 - **The track** shows every lightness of the chosen colour, from black to white. The part that is too close to the other colour is hatched, and a dot below shows where that other colour is. The colour passes exactly when the whole circle is inside a green zone. Dragging changes the pair live, with one history entry.
 - When Auto adjust is pressed, the circle glides into the green zone while the text at the top changes with it.
@@ -209,15 +209,16 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 
 ### 3.6 Visual rules
 
-- The only strong colour on screen is the user's. The interface itself is white, grey and near-black, plus red and green for Fail and Pass.
+- The only strong colour on screen is the user's. The interface itself is white, grey and near-black, plus red and green for Fail and Pass, and blue for Auto adjust while it can be pressed.
 - Glass is only for things people press: navigation, input over colour, actions and the Export panel. Samples and results are flat on white, so nothing tints the colours being judged.
 - Over the main colour, glass text is black or white, whichever is stronger, and always reaches 4.5:1.
 - The device's own system font, in the iOS text sizes. Sizes follow the reader's own setting.
 - The header has the logo and any field at the left, the tabs in the middle, and coffee and the menu at the right. The tabs never move between screens.
 - **Tools** holds Contrast and Image. It opens with a press or a tap, and already when a mouse is over it. A press keeps it open. On phones it opens upwards from the bar at the bottom.
-- The menu at the end of the header holds Export and "Copy link". Escape or a press elsewhere closes it.
+- The menu at the end of the header holds Export, "Copy link" and "Show guide". Escape or a press elsewhere closes it.
+- A guide opens by itself on the first visit to the Color screen. It dims the page except for one part at a time, and explains it in a speech bubble that points at it, in 6 steps with Next, Back and Skip. Finishing or skipping it is remembered on the device, and nothing is sent. Someone who first opens a link to another screen is not interrupted.
 - "Buy me a coffee" in the header opens a panel with a DuitNow QR code, and a button that saves the code, because a phone cannot scan its own screen. The picture is part of the app, so nothing loads from a payment service. Below 1280 px only its cup shows. Every screen ends with the copyright line.
-- Movement only answers an action.
+- Movement only answers an action. The one exception is Auto adjust, which ripples while it can be pressed.
 - Glass turns solid when the device asks for less transparency or more contrast, and movement stops when it asks for less motion. In a Windows contrast theme, buttons and fields get real borders, and the colours being shown stay.
 - The mark is an eyedropper: in the header, the favicon (`public/favicon.svg`) and the app icon (drawn in `design/icon.svg`, exported to the PNG files in `public/`).
 - Chrome and Edge also bend the page at the edge of the glass. Safari and Firefox cannot do that, so they show the same glass without the bend.

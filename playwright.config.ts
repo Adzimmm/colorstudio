@@ -8,6 +8,11 @@ export default defineConfig({
   // On a busy computer, checking all 2,240 colours of the Library takes longer than the usual 30 seconds.
   timeout: 60_000,
   // Uses the installed Chrome, so no separate browser download is needed.
-  use: { baseURL: 'http://localhost:4173', channel: 'chrome' },
+  use: {
+    baseURL: 'http://localhost:4173',
+    channel: 'chrome',
+    // As on a second visit. guide.spec.ts tests the first one.
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'colorstudio:guide-seen', value: '1' }] }] },
+  },
   webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', port: 4173 },
 })

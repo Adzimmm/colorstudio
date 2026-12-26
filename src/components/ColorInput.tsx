@@ -83,7 +83,7 @@ export function ColorInput({ label, hex, glass, alignEnd, onPreview, onCommit }:
 
   return (
     <form className="relative min-w-0 flex-1" onSubmit={finish}>
-      <div ref={glass ? refract : undefined}
+      <div ref={glass ? refract : undefined} data-guide="field"
         className={`focus-host flex h-12 items-center gap-2 rounded-full pr-3 pl-2 ${glass ? 'glass' : 'bg-fill'}`}>
         <span className="relative size-8 shrink-0 rounded-full ring-1 ring-black/45 ring-inset" style={{ background: hex }}>
           {onPreview && <WheelButton label={label} hex={hex} onPreview={onPreview} onCommit={onCommit} />}

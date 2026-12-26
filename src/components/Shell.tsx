@@ -2,13 +2,15 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, t
 import { labelOn, type Hex } from '../engine'
 import { ExportPanel } from '../features/export/ExportPanel'
 import type { TokenGroup } from '../features/export/tokens'
-import { colorUrl, contrastUrl, DEFAULT_BACKGROUND, imageUrl, libraryUrl, type Screen } from '../state/link'
+import { showGuide, useGuide } from '../state/guide'
+import { colorUrl, contrastUrl, DEFAULT_BACKGROUND, imageUrl, libraryUrl, navigate, type Screen } from '../state/link'
 import { Link } from './Link'
 import { Dock } from './Dock'
+import { Guide } from './Guide'
 import { useCopy } from './copy'
 import { refract } from './glass'
 import {
-  BookIcon, CheckIcon, ChevronIcon, CodeIcon, ContrastIcon, CupIcon, DropIcon, DropperIcon, ImageIcon, LinkIcon, MenuIcon, ToolsIcon,
+  BookIcon, CheckIcon, ChevronIcon, CodeIcon, ContrastIcon, CupIcon, DropIcon, DropperIcon, HelpIcon, ImageIcon, LinkIcon, MenuIcon, ToolsIcon,
 } from './icons'
 
 interface Props {
@@ -36,6 +38,7 @@ const CORNER = 32
 export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, tokens, hero, children }: Props) {
   const copy = useCopy()
   const [exporting, setExporting] = useState(false)
+  const guiding = useGuide()
   const header = useRef<HTMLElement>(null)
   const menuId = useId()
   const heroBox = useRef<HTMLDivElement>(null)
@@ -101,14 +104,14 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
             </div>
             {field && <div className="pointer-events-auto flex min-w-0 flex-1 sm:max-w-xs">{field}</div>}
           </div>
-          <div ref={refract} className="glass pointer-events-auto hidden h-12 items-center rounded-full sm:flex">{tabs}</div>
+          <div ref={refract} data-guide="screens" className="glass pointer-events-auto hidden h-12 items-center rounded-full sm:flex">{tabs}</div>
           <div className="flex justify-end gap-2 sm:flex-[1_0_0%] md:gap-3">
             <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
               <button type="button" title="Buy me a coffee" aria-label="Buy me a coffee" popoverTarget={coffeeId} className={ACTION}>
                 <CupIcon className="size-[1.35em]" /><span className="hidden xl:inline">Buy me a coffee</span>
               </button>
             </div>
-            <div ref={refract} className="glass pointer-events-auto flex h-12 rounded-full">
+            <div ref={refract} data-guide="menu" className="glass pointer-events-auto flex h-12 rounded-full">
               <button type="button" title="Menu" popoverTarget={menuId} className={ACTION}>
                 <MenuIcon className="size-[1.35em]" /><span className="sr-only">Menu</span>
               </button>
@@ -119,6 +122,11 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
           <div id={menuId} popover="auto" className="menu header-menu">
             {tokens && <MenuItem label="Export" icon={<CodeIcon />} opensDialog onClick={() => setExporting(true)} />}
             <MenuItem label="Copy link" icon={<LinkIcon />} onClick={() => copy(location.origin + shareUrl, 'Link copied')} />
+            {/* It explains the Color screen, so that opens first. */}
+            <MenuItem label="Show guide" icon={<HelpIcon />} opensDialog onClick={() => {
+              if (screen !== 'color') navigate(colorUrl(hex))
+              showGuide(true)
+            }} />
           </div>
         </div>
       </header>
@@ -146,10 +154,11 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
 
       {/* Never touches the bottom edge: Safari would then paint a solid bar there instead of showing the page. */}
       <div className="screen-tabs pointer-events-none fixed inset-x-0 bottom-[max(env(safe-area-inset-bottom),12px)] z-20 px-4 sm:hidden">
-        <div ref={refract} className="glass pointer-events-auto mx-auto max-w-sm rounded-full">{tabs}</div>
+        <div ref={refract} data-guide="screens" className="glass pointer-events-auto mx-auto max-w-sm rounded-full">{tabs}</div>
       </div>
 
       {exporting && tokens && <ExportPanel groups={tokens} topColor={topColor} onClose={() => setExporting(false)} />}
+      {guiding && screen === 'color' && <Guide topColor={topColor} onClose={() => showGuide(false)} />}
     </>
   )
 }

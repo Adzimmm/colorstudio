@@ -66,6 +66,7 @@ export const LinkIcon = (props: Props) => (
   <Icon {...props}><path d="M10 14a4 4 0 0 0 5.660 0l3.200-3.200a4 4 0 0 0-5.660-5.660L12 6.350M14 10a4 4 0 0 0-5.660 0l-3.200 3.200a4 4 0 0 0 5.660 5.660L12 17.650" /></Icon>
 )
 export const MenuIcon = (props: Props) => <Icon {...props}><path d="M4.500 7h15M4.500 12h15M4.500 17h15" /></Icon>
+export const HelpIcon = (props: Props) => <Icon {...props}><circle cx="12" cy="12" r="8.250" /><path d="M9.750 9.750a2.250 2.250 0 1 1 3.400 1.950c-.700.400-1.150.900-1.150 1.700M12 16.250v.010" /></Icon>
 export const CodeIcon = (props: Props) => <Icon {...props}><path d="M7.750 7.500 3.250 12l4.500 4.500M16.250 7.500l4.500 4.500-4.500 4.500M13.750 5l-3.500 14" /></Icon>
 export const CopyIcon = (props: Props) => (
   <Icon {...props}><rect x="8.750" y="8.750" width="11" height="11" rx="2.750" /><path d="M15.250 8.750V7A2.750 2.750 0 0 0 12.500 4.250H7A2.750 2.750 0 0 0 4.250 7v5.500A2.750 2.750 0 0 0 7 15.250h1.750" /></Icon>

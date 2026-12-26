@@ -232,3 +232,19 @@ test.describe('iPhone, between the bars of Safari', () => {
     }
   })
 })
+
+test('Auto adjust glows and ripples only while it can be pressed, and stays still with less motion', async ({ page }) => {
+  const ripples = () => page.evaluate(() => document.getAnimations().filter((animation) => (animation as CSSAnimation).animationName === 'ripple').length)
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/contrast?t=70e6d2&b=ffffff')
+  await expect(autoAdjust(page)).toHaveCSS('background-color', 'rgb(0, 113, 227)')
+  expect(await ripples()).toBe(2)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await autoAdjust(page).click()
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+  await expect.poll(ripples).toBe(0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/contrast?t=70e6d2&b=ffffff')
+  await expect(autoAdjust(page)).toBeVisible()
+  expect(await ripples()).toBe(0)
+})

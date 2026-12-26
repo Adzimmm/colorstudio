@@ -38,7 +38,7 @@ export function AdjustPanel({ hex, onPreview, onCommit }: Props) {
   }
 
   return (
-    <section aria-labelledby="adjust" className="min-w-0">
+    <section data-guide="adjust" aria-labelledby="adjust" className="min-w-0">
       <h2 id="adjust" className="mb-3 font-semibold">Adjust color</h2>
       <div className="rounded-3xl bg-fill px-4 pt-4 pb-2 [&_legend]:sr-only">
         <div className="mb-4"><ColorWheel hex={hex} onPreview={onPreview} onCommit={onCommit} /></div>

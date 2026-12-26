@@ -32,7 +32,7 @@ export function ColorTitle({ hex, heading: Heading, linked = true, className }: 
   return (
     <>
       <Heading className={`leading-none font-bold tracking-[-0.045em] ${className}`}>
-        <button type="button" title="Copy code" onClick={() => copy(hex)} className="group relative rounded-[0.15em] tracking-[inherit]">
+        <button type="button" data-guide="code" title="Copy code" onClick={() => copy(hex)} className="group relative rounded-[0.15em] tracking-[inherit]">
           {hex}
           {/* Beside the text, so that nothing moves when it shows. A finger cannot hover, so there it is always there, but quiet.
               Very large text on a small phone leaves no room for it. */}
