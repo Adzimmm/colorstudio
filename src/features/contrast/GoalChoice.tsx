@@ -22,7 +22,7 @@ interface Props {
 /** What the text is for. The same three levels as in WCAG, named by use. */
 export function GoalChoice({ goal, ratio, onChange }: Props) {
   return (
-    <fieldset className="@container min-w-0">
+    <fieldset data-guide="goal" className="@container min-w-0">
       <legend className="mb-1 flex min-h-7 items-center pl-3 text-xs text-soft">Goal</legend>
       <div className="choice" style={{ '--count': GOALS.length, '--index': GOALS.indexOf(goal) } as CSSProperties}>
         <span className="thumb rounded-[1.2rem]" />

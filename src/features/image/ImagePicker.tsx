@@ -131,7 +131,7 @@ export function ImagePicker({ image: { pixels, url }, spot, marked, onPreview, o
         if (!press.current) setAim(null)
       }}
     >
-      <img src={url} alt="Your image" decoding="sync"
+      <img data-guide="photo" src={url} alt="Your image" decoding="sync"
         className={`checkerboard pointer-events-none size-full rounded-2xl shadow-[0_0_0_0.5px_rgb(0_0_0/0.25),0_8px_30px_rgb(0_0_0/0.18)] ${Math.max(width, height) <= 160 ? '[image-rendering:pixelated]' : ''}`} />
       <div role="group" aria-label="Place in the image"
         className={`marker focus-host ${marked ? '' : 'not-focus-within:opacity-0'}`}

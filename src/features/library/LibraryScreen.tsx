@@ -30,7 +30,7 @@ export function NameSearchField({ query, onQuery }: { query: string; onQuery: (q
         // Closes the on-screen keyboard, which would cover the results.
         if (matchMedia('(pointer: coarse)').matches) (document.activeElement as HTMLElement | null)?.blur()
       }}>
-      <div ref={refract} className="glass focus-host flex h-12 items-center gap-2 rounded-full pl-4">
+      <div ref={refract} data-guide="search" className="glass focus-host flex h-12 items-center gap-2 rounded-full pl-4">
         <SearchIcon />
         <input
           type="search" aria-label="Search names" placeholder="Name or code" value={query}
@@ -111,7 +111,7 @@ function FamilyPicker({ family, onFamily }: Pick<Props, 'family' | 'onFamily'>) 
     <fieldset className="mx-auto max-w-6xl min-w-0 pt-4 sm:pt-6">
       <legend className="sr-only">Color family</legend>
       {/* Scrolls sideways on phones. The padding leaves room for the focus ring. */}
-      <div ref={row} className="relative flex [scrollbar-width:none] overflow-x-auto px-2 py-2 sm:px-3 [&::-webkit-scrollbar]:hidden">
+      <div ref={row} data-guide="families" className="relative flex [scrollbar-width:none] overflow-x-auto px-2 py-2 sm:px-3 [&::-webkit-scrollbar]:hidden">
         {options.map(({ id, label, sample }) => (
           <label key={label} className="group focus-host relative flex min-w-17 flex-[1_0_auto] flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2 text-xs text-soft has-checked:font-semibold has-checked:text-ink">
             <input type="radio" name="family" className="sr-only" checked={family === id} onChange={() => onFamily(id)} />
@@ -149,8 +149,8 @@ const Tiles = memo(({ colors }: { colors: readonly NamedColor[] }) => {
   const copy = useCopy()
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7.75rem),1fr))]">
-      {colors.map(({ name, hex }) => (
-        <li key={name} className="tile">
+      {colors.map(({ name, hex }, index) => (
+        <li key={name} data-guide={index === 0 ? 'tile' : undefined} className="tile">
           <button type="button" aria-label={`Copy ${name} ${hex}`} onClick={() => copy(hex)} style={{ background: hex, color: labelOn(hex) }}
             className="relative flex h-full min-h-24 w-full flex-col items-start justify-end p-3 text-left ring-current/70 ring-inset hover:ring-2 focus-visible:z-10">
             <span className="text-sm leading-tight font-semibold">{name}</span>

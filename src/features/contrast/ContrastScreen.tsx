@@ -71,7 +71,7 @@ export function ContrastScreen({ text, background, onPreview, onCommit }: Props)
       <h1 className="sr-only">Contrast</h1>
       <div className="grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-2 lg:gap-x-16">
         <div className="@container min-w-0">
-          <div className="grid grid-cols-1 items-end gap-2 @min-[20rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div data-guide="pair" className="grid grid-cols-1 items-end gap-2 @min-[20rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             <Field name="Text" hex={text}>
               <ColorInput label="Text" hex={text}
                 onPreview={(hex) => onPreview({ text: hex, background })} onCommit={(hex, options) => onCommit({ text: hex, background }, options)} />
@@ -89,7 +89,7 @@ export function ContrastScreen({ text, background, onPreview, onCommit }: Props)
 
         <GoalChoice goal={goal} ratio={ratio} onChange={setGoal} />
 
-        <section aria-labelledby="result" className="min-w-0 md:self-center">
+        <section data-guide="result" aria-labelledby="result" className="min-w-0 md:self-center">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h2 id="result" aria-live="polite" className="text-xl font-bold tracking-tight sm:text-2xl">
               <Icon className={`mr-1.5 -ml-1 inline size-[0.95em] align-[-0.1em] ${tone}`} />{describe(ratio, passes)}
@@ -117,12 +117,14 @@ export function ContrastScreen({ text, background, onPreview, onCommit }: Props)
           </div>
           <div className="w-full sm:w-64"><Choice legend="Change" name="side" options={SIDES} value={side} onChange={setSide} /></div>
         </div>
-        <Lightness side={side} color={held[side]} other={other} limits={limits}
-          onMove={(moved) => {
-            setHeld({ ...held, [side]: moved })
-            onPreview({ ...pair, [side]: moved.hex })
-          }}
-          onCommit={(hex, options) => onCommit({ ...pair, [side]: hex }, options)} />
+        <div data-guide="lightness">
+          <Lightness side={side} color={held[side]} other={other} limits={limits}
+            onMove={(moved) => {
+              setHeld({ ...held, [side]: moved })
+              onPreview({ ...pair, [side]: moved.hex })
+            }}
+            onCommit={(hex, options) => onCommit({ ...pair, [side]: hex }, options)} />
+        </div>
       </section>
     </>
   )

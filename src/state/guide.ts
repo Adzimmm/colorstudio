@@ -1,32 +1,46 @@
 import { useSyncExternalStore } from 'react'
-import { readRoute } from './link'
 
-/** Set once the guide was finished or skipped, so it opens by itself only on the first visit. */
-export const SEEN = 'colorstudio:guide-seen'
+/** One for each screen. Image has a second one, for once an image is open. */
+export type GuideId = 'color' | 'contrast' | 'image' | 'picture' | 'library'
 
-function isFirstVisit(): boolean {
-  try {
-    return localStorage.getItem(SEEN) === null
-  } catch {
-    // Storage is blocked, so nothing can be remembered. Better no guide than one on every visit.
-    return false
+/** Set once a guide was finished or skipped, so it opens by itself only on the first visit to its screen. */
+const key = (id: GuideId) => (id === 'color' ? 'colorstudio:guide-seen' : `colorstudio:guide-seen-${id}`)
+
+const seen = new Map<GuideId, boolean>()
+
+function isSeen(id: GuideId): boolean {
+  let known = seen.get(id)
+  if (known === undefined) {
+    try {
+      known = localStorage.getItem(key(id)) !== null
+    } catch {
+      // Storage is blocked, so nothing can be remembered. Better no guide than one on every visit.
+      known = true
+    }
+    seen.set(id, known)
   }
+  return known
 }
 
-// It explains the Color screen. Someone who opens a link to another screen came for that, and is left alone.
-let open = readRoute(location.pathname, location.search).screen === 'color' && isFirstVisit()
+/** The guide that was asked for in the menu. */
+let requested: GuideId | null = null
 const listeners = new Set<() => void>()
+const update = () => listeners.forEach((listener) => listener())
 
-export function showGuide(next: boolean): void {
-  open = next
-  if (!next) {
-    try {
-      localStorage.setItem(SEEN, '1')
-    } catch {
-      // It still closes.
-    }
+export function openGuide(id: GuideId): void {
+  requested = id
+  update()
+}
+
+export function closeGuide(id: GuideId): void {
+  requested = null
+  seen.set(id, true)
+  try {
+    localStorage.setItem(key(id), '1')
+  } catch {
+    // It still closes.
   }
-  listeners.forEach((listener) => listener())
+  update()
 }
 
 function subscribe(listener: () => void): () => void {
@@ -34,4 +48,5 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-export const useGuide = () => useSyncExternalStore(subscribe, () => open)
+/** True while the guide should be open. */
+export const useGuide = (id: GuideId) => useSyncExternalStore(subscribe, () => requested === id || !isSeen(id))

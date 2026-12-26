@@ -44,7 +44,7 @@ export function ChooserHero({ status, onFile }: { status: ImageStatus; onFile: (
   return (
     <Hero status={status}>
       <ImageInput label="Choose image" onFile={onFile}
-        className="glass flex min-h-[min(16rem,46svh)] flex-col items-center justify-center gap-1 rounded-4xl p-6 text-center transition-transform active:scale-99 sm:min-h-[min(19rem,48svh)]">
+        guide="choose" className="glass flex min-h-[min(16rem,46svh)] flex-col items-center justify-center gap-1 rounded-4xl p-6 text-center transition-transform active:scale-99 sm:min-h-[min(19rem,48svh)]">
         <ImageIcon filled={false} className="mb-2 size-12" />
         <span className="text-lg font-semibold tracking-tight">{status === 'opening' ? 'Opening…' : 'Choose image'}</span>
         <span className="hidden text-sm pointer-fine:block">or drop or paste it here</span>

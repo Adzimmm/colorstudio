@@ -1,16 +1,44 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Hex } from '../engine'
+import { closeGuide, type GuideId } from '../state/guide'
 import { DropperIcon } from './icons'
 
-/** Each step points at the element with this `data-guide`. */
-const STEPS = [
-  { target: 'code', title: 'Welcome to ColorStudio', text: 'This is your color. Press the large code to copy it.' },
-  { target: 'field', title: 'Type a color', text: 'Enter a code or a name, such as #3366CC or Coral.' },
-  { target: 'adjust', title: 'Or find one by eye', text: 'Drag on the wheel, then fine-tune with the sliders. CMYK is here too.' },
-  { target: 'ramps', title: 'Lighter, darker, softer', text: 'Pick any step to use it. Related colors that go well together are below.' },
-  { target: 'screens', title: 'More to explore', text: 'Tools checks if text is easy to read and picks colors from an image. Library has thousands of named colors.' },
-  { target: 'menu', title: 'Take it with you', text: 'Export your colors or copy a link to them. You can open this guide again here.' },
-] as const
+interface Step {
+  /** The element with this `data-guide`. */
+  target: string
+  title: string
+  text: string
+}
+
+const GUIDES: Record<GuideId, readonly Step[]> = {
+  color: [
+    { target: 'code', title: 'Welcome to ColorStudio', text: 'This is your color. Press the large code to copy it.' },
+    { target: 'field', title: 'Type a color', text: 'Enter a code or a name, such as #3366CC or Coral.' },
+    { target: 'adjust', title: 'Or find one by eye', text: 'Drag on the wheel, then fine-tune with the sliders. CMYK is here too.' },
+    { target: 'ramps', title: 'Lighter, darker, softer', text: 'Pick any step to use it. Related colors that go well together are below.' },
+    { target: 'screens', title: 'More to explore', text: 'Tools checks if text is easy to read and picks colors from an image. Library has thousands of named colors.' },
+    { target: 'menu', title: 'Take it with you', text: 'Export your colors, copy a link to them, or open the guide of any screen again.' },
+  ],
+  contrast: [
+    { target: 'pair', title: 'Can people read it?', text: 'Choose a text color and a background. The top of the page shows them together.' },
+    { target: 'goal', title: 'What is the text for?', text: 'Large headings need less contrast. Extra clear text needs more.' },
+    { target: 'result', title: 'Fix it in one press', text: 'When the text is hard to read, press Auto adjust. Undo brings your colors back.' },
+    { target: 'lightness', title: 'See why it works', text: 'Drag the circle. Text is clear in a green zone, and too close to the background in the red one.' },
+  ],
+  image: [
+    { target: 'choose', title: 'Start with an image', text: 'Choose a photo, a screenshot or a logo to pick colors from. It stays on your device.' },
+  ],
+  picture: [
+    { target: 'photo', title: 'Press anywhere to pick', text: 'Press or drag on the image to pick the color there.' },
+    { target: 'palette', title: 'Its main colors', text: 'These are found for you. Press one to use it.' },
+    { target: 'picked', title: 'Take the color with you', text: 'Copy any of its codes, or open it in Color to find shades and related colors.' },
+  ],
+  library: [
+    { target: 'search', title: 'Search by name or code', text: 'Type a name such as Coral. Type a code to see the names closest to it.' },
+    { target: 'families', title: 'Or browse a family', text: 'Each family is sorted from light to dark tones.' },
+    { target: 'tile', title: 'Press to copy', text: 'Press any color to copy its code.' },
+  ],
+}
 
 /** Between the bubble and the edges of the window, in pixels. */
 const GAP = 12
@@ -22,20 +50,22 @@ const PAD = 8
 const clamp = (value: number, max: number) => Math.max(GAP, Math.min(value, max))
 
 interface Props {
+  id: GuideId
   /** The colour at the top edge of the page, which the guide dims. */
   topColor: Hex
-  onClose: () => void
 }
 
-/** A short tour of the Color screen: dims the page except for one part, and explains it. Mount it to open it. */
-export function Guide({ topColor, onClose }: Props) {
+/** A short tour of one screen: dims the page except for one part, and explains it. Mount it to open it. */
+export function Guide({ id, topColor }: Props) {
+  const steps = GUIDES[id]
+  const onClose = () => closeGuide(id)
   const dialog = useRef<HTMLDialogElement>(null)
   const light = useRef<HTMLDivElement>(null)
   const bubble = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const [index, setIndex] = useState(0)
-  const step = STEPS[index]!
-  const last = index === STEPS.length - 1
+  const step = steps[index]!
+  const last = index === steps.length - 1
 
   useLayoutEffect(() => {
     const element = dialog.current!
@@ -53,11 +83,18 @@ export function Guide({ topColor, onClose }: Props) {
 
     const place = () => {
       const target = find()
-      if (!target) return
       const { clientWidth: width, clientHeight: height } = document.documentElement
       const { offsetWidth: bubbleWidth, offsetHeight: bubbleHeight } = bubble.current!
+      light.current!.hidden = !target
+      // A search without results has no families or colours to point at.
+      if (!target) {
+        delete bubble.current!.dataset.side
+        Object.assign(bubble.current!.style, { left: `${(width - bubbleWidth) / 2}px`, top: `${(height - bubbleHeight) / 2}px` })
+        return
+      }
       const box = target.getBoundingClientRect()
-      const [top, left, right, bottom] = [box.top - PAD, box.left - PAD, box.right + PAD, box.bottom + PAD]
+      // Some parts reach the sides of the window. The outline stays in view.
+      const [top, left, right, bottom] = [box.top - PAD, Math.max(box.left - PAD, 4), Math.min(box.right + PAD, width - 4), box.bottom + PAD]
       Object.assign(light.current!.style, {
         top: `${top}px`, left: `${left}px`, width: `${right - left}px`, height: `${bottom - top}px`,
         borderRadius: `${Math.min((Number.parseFloat(getComputedStyle(target).borderTopLeftRadius) || 16) + PAD, (bottom - top) / 2)}px`,
@@ -83,7 +120,7 @@ export function Guide({ topColor, onClose }: Props) {
     const show = () => {
       window.scrollTo(0, 0)
       const target = find()
-      if (target && !target.closest('header, .screen-tabs')) {
+      if (target && !target.closest('header, .screen-tabs, .dock')) {
         const { top, bottom } = target.getBoundingClientRect()
         const header = document.querySelector('header')!.offsetHeight
         if (bottom + PAD + TAIL + bubble.current!.offsetHeight + GAP > document.documentElement.clientHeight) {
@@ -129,7 +166,7 @@ export function Guide({ topColor, onClose }: Props) {
           <div aria-live="polite" className="min-w-0 flex-1">
             <h2 ref={title} id="guide-title" tabIndex={-1} className="font-semibold">{step.title}</h2>
             <p className="mt-1 text-sm text-soft">{step.text}</p>
-            <p className="mt-2 text-xs text-soft tabular-nums">{index + 1} of {STEPS.length}</p>
+            {steps.length > 1 && <p className="mt-2 text-xs text-soft tabular-nums">{index + 1} of {steps.length}</p>}
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2">

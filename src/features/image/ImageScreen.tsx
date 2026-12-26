@@ -19,11 +19,11 @@ export function ImageScreen({ palette, hex, onPick }: Props) {
   const colors = useMemo(() => palette.map((spot) => ({ ...spot, label: nearestName(spot.hex).color.name })), [palette])
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_23.5rem] lg:gap-x-12">
-      <section aria-labelledby="palette" className="min-w-0">
+      <section data-guide="palette" aria-labelledby="palette" className="min-w-0 self-start">
         <h2 id="palette" className="mb-3 flex min-h-8 items-center font-semibold">Palette</h2>
         <Swatches items={colors} current={hex} onUse={onPick} />
       </section>
-      <section aria-labelledby="picked" className="min-w-0">
+      <section data-guide="picked" aria-labelledby="picked" className="min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
           <h2 id="picked" className="font-semibold">Picked color</h2>
           <Link href={colorUrl(hex)} className="-mr-1 flex min-h-8 items-center gap-0.5 rounded-lg text-sm text-soft hover:text-ink">

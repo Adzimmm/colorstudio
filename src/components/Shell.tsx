@@ -2,8 +2,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, t
 import { labelOn, type Hex } from '../engine'
 import { ExportPanel } from '../features/export/ExportPanel'
 import type { TokenGroup } from '../features/export/tokens'
-import { showGuide, useGuide } from '../state/guide'
-import { colorUrl, contrastUrl, DEFAULT_BACKGROUND, imageUrl, libraryUrl, navigate, type Screen } from '../state/link'
+import { openGuide, useGuide, type GuideId } from '../state/guide'
+import { colorUrl, contrastUrl, DEFAULT_BACKGROUND, imageUrl, libraryUrl, type Screen } from '../state/link'
 import { Link } from './Link'
 import { Dock } from './Dock'
 import { Guide } from './Guide'
@@ -15,6 +15,8 @@ import {
 
 interface Props {
   screen: Screen
+  /** The guide for what is on screen, when the screen has more than one. */
+  guide?: GuideId
   /** The colour carried over when changing screen. */
   hex: Hex
   /** The path and query to share. */
@@ -35,10 +37,10 @@ interface Props {
 /** The round corners of the sheet, in pixels. They lie over the end of the hero. */
 const CORNER = 32
 
-export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, tokens, hero, children }: Props) {
+export function Shell({ screen, guide = screen, hex, shareUrl, url = shareUrl, field, dock, tokens, hero, children }: Props) {
   const copy = useCopy()
   const [exporting, setExporting] = useState(false)
-  const guiding = useGuide()
+  const guiding = useGuide(guide)
   const header = useRef<HTMLElement>(null)
   const menuId = useId()
   const heroBox = useRef<HTMLDivElement>(null)
@@ -122,11 +124,7 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
           <div id={menuId} popover="auto" className="menu header-menu">
             {tokens && <MenuItem label="Export" icon={<CodeIcon />} opensDialog onClick={() => setExporting(true)} />}
             <MenuItem label="Copy link" icon={<LinkIcon />} onClick={() => copy(location.origin + shareUrl, 'Link copied')} />
-            {/* It explains the Color screen, so that opens first. */}
-            <MenuItem label="Show guide" icon={<HelpIcon />} opensDialog onClick={() => {
-              if (screen !== 'color') navigate(colorUrl(hex))
-              showGuide(true)
-            }} />
+            <MenuItem label="Show guide" icon={<HelpIcon />} opensDialog onClick={() => openGuide(guide)} />
           </div>
         </div>
       </header>
@@ -158,7 +156,7 @@ export function Shell({ screen, hex, shareUrl, url = shareUrl, field, dock, toke
       </div>
 
       {exporting && tokens && <ExportPanel groups={tokens} topColor={topColor} onClose={() => setExporting(false)} />}
-      {guiding && screen === 'color' && <Guide topColor={topColor} onClose={() => showGuide(false)} />}
+      {guiding && <Guide key={guide} id={guide} topColor={topColor} />}
     </>
   )
 }

@@ -148,7 +148,7 @@ function ImagePage({ link, committed, invalid, picture, onPicture }: ImagePagePr
   return (
     <>
       <Shell
-        screen="image" hex={hex} url={imageUrl(hex)} shareUrl={picture ? colorUrl(hex) : imageUrl(hex)} tokens={tokens}
+        screen="image" guide={picture ? 'picture' : 'image'} hex={hex} url={imageUrl(hex)} shareUrl={picture ? colorUrl(hex) : imageUrl(hex)} tokens={tokens}
         field={picture && <ChangeImage status={files.status} onFile={files.open} />}
         hero={{
           background: hex,
