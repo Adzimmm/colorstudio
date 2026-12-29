@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /** One for each screen. Image has a second one, for once an image is open. */
-export type GuideId = 'color' | 'contrast' | 'image' | 'picture' | 'library'
+export type GuideId = 'color' | 'contrast' | 'image' | 'picture' | 'gradients' | 'library'
 
 /** Set once a guide was finished or skipped, so it opens by itself only on the first visit to its screen. */
 const key = (id: GuideId) => (id === 'color' ? 'colorstudio:guide-seen' : `colorstudio:guide-seen-${id}`)

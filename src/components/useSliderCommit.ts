@@ -11,7 +11,7 @@ const KEY_DELAY = 300
  * Turns one drag of a slider, or one run of key presses on it, into one browser history entry.
  * Browsers send `change` when a drag ends, but after every key press.
  */
-export function useSliderCommit(group: RefObject<HTMLElement | null>, current: () => Hex, onCommit: Commit): void {
+export function useSliderCommit<T = Hex>(group: RefObject<HTMLElement | null>, current: () => T, onCommit: (value: T, options?: { replace?: boolean }) => void): void {
   const latest = useRef({ current, onCommit })
   useEffect(() => {
     latest.current = { current, onCommit }

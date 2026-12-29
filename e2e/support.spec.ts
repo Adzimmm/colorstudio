@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-for (const path of ['/', '/contrast', '/image', '/library?q=coral']) {
+for (const path of ['/', '/contrast', '/image', '/gradients', '/library?q=coral']) {
   test(`${path} shows the DuitNow QR code for a coffee, and loads nothing from outside`, async ({ page }) => {
     const outside: string[] = []
     page.on('request', (request) => { if (new URL(request.url()).hostname !== 'localhost') outside.push(request.url()) })
@@ -57,7 +57,7 @@ for (const width of [320, 390, 640, 768, 1024, 1280]) {
 for (const width of [640, 768, 1024, 1280]) {
   test(`the screens stay in the middle of the header at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 700 })
-    for (const path of ['/', '/contrast', '/image', '/library']) {
+    for (const path of ['/', '/contrast', '/image', '/gradients', '/library']) {
       await page.goto(path)
       const tabs = (await page.getByRole('navigation', { name: 'Screens' }).boundingBox())!
       expect(Math.abs(tabs.x + tabs.width / 2 - width / 2)).toBeLessThan(1)

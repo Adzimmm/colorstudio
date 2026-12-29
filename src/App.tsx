@@ -4,18 +4,20 @@ import { Shell } from './components/Shell'
 import { CopyProvider } from './components/copy'
 import { usePhone } from './components/usePhone'
 import type { Commit } from './components/useSliderCommit'
-import { toLch, type Family, type Hex, type Pair, type Spot } from './engine'
+import { gradientTop, toLch, type Family, type Gradient, type Hex, type Pair, type Spot } from './engine'
 import { ColorHero } from './features/color/ColorHero'
 import { ColorScreen } from './features/color/ColorScreen'
 import { ContrastScreen } from './features/contrast/ContrastScreen'
 import { PairHero } from './features/contrast/PairHero'
 import { colorTokens, imageTokens, pairTokens } from './features/export/tokens'
+import { GradientsScreen } from './features/gradients/GradientsScreen'
+import { paint } from './features/gradients/paint'
 import { ChooserHero, PickerHero } from './features/image/ImageHero'
 import { ChangeImage, DropNotice, ImageIntro, ImageScreen } from './features/image/ImageScreen'
 import type { OpenedImage } from './features/image/openImage'
 import { useImageFiles } from './features/image/useImageFiles'
 import { NameSearchField, LibraryScreen } from './features/library/LibraryScreen'
-import { colorUrl, contrastUrl, DEFAULT_COLOR, imageUrl, libraryUrl, navigate, readRoute, useLink, usePreview } from './state/link'
+import { colorUrl, contrastUrl, DEFAULT_COLOR, gradientsUrl, imageUrl, libraryUrl, navigate, readRoute, useLink, usePreview } from './state/link'
 import { animate } from './state/transition'
 
 export function App() {
@@ -27,7 +29,8 @@ export function App() {
 
   // Library has no colour of its own, so the other tabs return to the last one.
   const [lastColor, setLastColor] = useState(DEFAULT_COLOR)
-  const color = route.screen === 'library' ? lastColor : route.screen === 'contrast' ? route.text : route.hex
+  const color = route.screen === 'library' ? lastColor : route.screen === 'contrast' ? route.text
+    : route.screen === 'gradients' ? route.gradient.colors[0]! : route.hex
   if (color !== lastColor) setLastColor(color)
 
   // Kept here, so the image is still open after a visit to another screen.
@@ -54,6 +57,7 @@ export function App() {
       {route.screen === 'image' && (
         <ImagePage link={link} committed={route.hex} invalid={route.invalid} picture={picture} onPicture={setPicture} />
       )}
+      {route.screen === 'gradients' && <GradientsPage link={link} committed={route.gradient} invalid={route.invalid} />}
       {/* Made ready in spare time, because thousands of names take a moment. Last, so that the first <main> is the one in view. */}
       <Activity mode={route.screen === 'library' ? 'visible' : 'hidden'}>
         {route.screen === 'library'
@@ -166,6 +170,29 @@ function ImagePage({ link, committed, invalid, picture, onPicture }: ImagePagePr
       {files.dropping && <DropNotice />}
       <p role="status" className="sr-only">{files.status === 'opening' ? 'Opening' : picture && 'Image opened'}</p>
     </>
+  )
+}
+
+function GradientsPage({ link, committed, invalid }: { link: string; committed: Gradient; invalid: boolean }) {
+  const preview = usePreview<Gradient>(link)
+  const gradient = preview.value ?? committed
+  useTitle('Gradients')
+
+  return (
+    <Shell
+      screen="gradients" hex={gradient.colors[0]!} shareUrl={gradientsUrl(gradient)}
+      hero={{
+        background: gradientTop(gradient), image: paint(gradient),
+        content: <div role="img" aria-label="Preview of the gradient" className="min-h-[min(15rem,40svh)] sm:min-h-[min(18rem,44svh)]" />,
+      }}
+    >
+      {invalid && <InvalidLink />}
+      <GradientsScreen gradient={gradient} onPreview={preview.show}
+        onCommit={(next, options) => {
+          preview.clear()
+          navigate(gradientsUrl(next), options)
+        }} />
+    </Shell>
   )
 }
 

@@ -1,16 +1,16 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react'
-import { labelOn, type Hex } from '../engine'
+import { labelOn, startGradient, type Hex } from '../engine'
 import { ExportPanel } from '../features/export/ExportPanel'
 import type { TokenGroup } from '../features/export/tokens'
 import { openGuide, useGuide, type GuideId } from '../state/guide'
-import { colorUrl, contrastUrl, DEFAULT_BACKGROUND, imageUrl, libraryUrl, type Screen } from '../state/link'
+import { colorUrl, contrastUrl, DEFAULT_BACKGROUND, gradientsUrl, imageUrl, libraryUrl, type Screen } from '../state/link'
 import { Link } from './Link'
 import { Dock } from './Dock'
 import { Guide } from './Guide'
 import { useCopy } from './copy'
 import { refract } from './glass'
 import {
-  BookIcon, CheckIcon, ChevronIcon, CodeIcon, ContrastIcon, CupIcon, DropIcon, DropperIcon, HelpIcon, ImageIcon, LinkIcon, MenuIcon, ToolsIcon,
+  BookIcon, CheckIcon, ChevronIcon, CodeIcon, ContrastIcon, CupIcon, DropIcon, DropperIcon, GradientIcon, HelpIcon, ImageIcon, LinkIcon, MenuIcon, ToolsIcon,
 } from './icons'
 
 interface Props {
@@ -30,7 +30,12 @@ interface Props {
   /** What the Export panel offers on this screen. */
   tokens?: TokenGroup[]
   /** Fills the top of the screen with a colour. The white sheet below slides over it. */
-  hero?: { background: Hex; content: ReactNode }
+  hero?: {
+    background: Hex
+    /** A CSS gradient that covers the background. That is then the colour at its top edge. */
+    image?: string
+    content: ReactNode
+  }
   children: ReactNode
 }
 
@@ -85,8 +90,8 @@ export function Shell({ screen, guide = screen, hex, shareUrl, url = shareUrl, f
     if (hidden > 0 && target.matches(':focus-visible')) window.scrollBy(0, -hidden)
   }
 
-  const scheme = hero && (labelOn(hero.background) === '#FFFFFF' ? 'dark' : 'light')
-  const overHero = hero && sheet === 'below'
+  // Over a gradient no single text colour is safe, so there the glass keeps its own.
+  const scheme = hero && !hero.image && (labelOn(hero.background) === '#FFFFFF' ? 'dark' : 'light')
   const covered = !hero || sheet === 'above'
   const topColor = covered ? '#FFFFFF' : hero.background
   useThemeColor(topColor)
@@ -96,7 +101,7 @@ export function Shell({ screen, guide = screen, hex, shareUrl, url = shareUrl, f
 
   return (
     <>
-      <header ref={header} data-over={overHero ? scheme : undefined} className="screen-header pointer-events-none sticky top-0 z-20">
+      <header ref={header} data-over={(sheet === 'below' && scheme) || undefined} className="screen-header pointer-events-none sticky top-0 z-20">
         <div className={`scroll-edge ${covered ? '' : 'opacity-0'}`} />
         {/* The two sides share the space that is left, so the tabs stay in the middle on every screen. */}
         <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-end gap-2 px-4 pt-3 pb-2 sm:flex-nowrap sm:px-6 md:gap-3">
@@ -138,7 +143,7 @@ export function Shell({ screen, guide = screen, hex, shareUrl, url = shareUrl, f
       <main tabIndex={-1} className="flex min-h-[calc(100dvh-var(--header))] flex-col outline-none">
         {hero ? (
           <>
-            <div ref={heroBox} onFocus={uncover} className="hero" data-over={scheme} style={{ background: hero.background, color: labelOn(hero.background) }}>
+            <div ref={heroBox} onFocus={uncover} className="hero" data-over={scheme || undefined} style={{ background: hero.image ?? hero.background, color: labelOn(hero.background) }}>
               <div className="mx-auto max-w-6xl px-4 pt-(--header) pb-8 sm:px-6">{hero.content}</div>
             </div>
             <div ref={sheetBox} className="sheet relative z-10 -mt-8 grow rounded-t-[32px] bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_-6px_24px_rgb(0_0_0/0.06)]">
@@ -214,6 +219,7 @@ function ToolsTab({ screen, hex, url }: Pick<Props, 'screen' | 'hex'> & { url: s
   const items = [
     { id: 'contrast', label: 'Contrast', href: contrastUrl(hex, DEFAULT_BACKGROUND), Icon: ContrastIcon },
     { id: 'image', label: 'Image', href: imageUrl(hex), Icon: ImageIcon },
+    { id: 'gradients', label: 'Gradients', href: gradientsUrl(startGradient(hex)), Icon: GradientIcon },
   ] as const
 
   return (

@@ -8,6 +8,7 @@ const GUIDES = {
   '/': ['Welcome to ColorStudio', 'Type a color', 'Or find one by eye', 'Lighter, darker, softer', 'More to explore', 'Take it with you'],
   '/contrast': ['Can people read it?', 'What is the text for?', 'Fix it in one press', 'See why it works'],
   '/image': ['Start with an image'],
+  '/gradients': ['Start with your colors', 'Or take one that is ready', 'Change how it flows', 'Take it with you'],
   '/library': ['Search by name or code', 'Or browse a family', 'Press to copy'],
 }
 const PICTURE = ['Press anywhere to pick', 'Its main colors', 'Take the color with you']
@@ -75,7 +76,7 @@ test.describe('on the first visit', () => {
     await expect(page.getByRole('dialog', { name: GUIDES['/library'][0] })).toBeVisible()
     await page.getByRole('button', { name: 'Skip' }).click()
     await expect(guide(page)).toHaveCount(0)
-    for (const [name, path] of [['Contrast', '/contrast'], ['Image', '/image']] as const) {
+    for (const [name, path] of [['Contrast', '/contrast'], ['Image', '/image'], ['Gradients', '/gradients']] as const) {
       await page.getByRole('button', { name: 'Tools' }).click()
       await page.getByRole('link', { name, exact: true }).click()
       await expect(page.getByRole('dialog', { name: GUIDES[path][0] })).toBeVisible()

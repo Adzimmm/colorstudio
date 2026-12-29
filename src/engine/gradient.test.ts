@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { toLch, type Hex } from './color'
+import { gradientCss, gradientImage, gradientTop, MAX_GRADIENT_COLORS, nextColor, readyMade, startGradient, type Gradient } from './gradient'
+
+const base: Gradient = { colors: ['#3366CC', '#FFCC00'], kind: 'linear', angle: 90, smooth: true }
+const SAMPLES: Hex[] = ['#70E6D2', '#3366CC', '#FF0000', '#FFFF00', '#FFFFFF', '#000000', '#808080', '#010102', '#FAF0E6', '#1A0033']
+
+describe('CSS', () => {
+  it('has a line for older browsers before the smooth one', () =>
+    expect(gradientCss(base)).toBe('background: linear-gradient(90deg, #3366CC, #FFCC00);\nbackground: linear-gradient(90deg in oklab, #3366CC, #FFCC00);'))
+  it('is one plain line for Classic', () =>
+    expect(gradientCss({ ...base, smooth: false })).toBe('background: linear-gradient(90deg, #3366CC, #FFCC00);'))
+  it('leaves the angle out of radial gradients', () =>
+    expect(gradientImage({ ...base, kind: 'radial' })).toBe('radial-gradient(circle in oklab, #3366CC, #FFCC00)'))
+  it('closes the circle of conic gradients', () =>
+    expect(gradientImage({ ...base, kind: 'conic', angle: 45 })).toBe('conic-gradient(from 45deg in oklab, #3366CC, #FFCC00, #3366CC)'))
+})
+
+it('Smooth keeps color in the middle where Classic turns gray', () => {
+  const smooth = gradientTop({ ...base, colors: ['#0000FF', '#FFFF00'] })
+  expect(toLch(smooth).c).toBeGreaterThan(0.06)
+  expect(gradientTop({ ...base, colors: ['#0000FF', '#FFFF00'], smooth: false })).toBe('#808080')
+})
+
+it('finds the color at the top edge', () => {
+  expect(gradientTop({ ...base, angle: 180 })).toBe('#3366CC')
+  expect(gradientTop({ ...base, angle: 0 })).toBe('#FFCC00')
+  expect(gradientTop({ ...base, kind: 'conic', angle: 0 })).toBe('#3366CC')
+  expect(gradientTop({ ...base, kind: 'conic', angle: 360 })).toBe('#3366CC')
+  expect(gradientTop({ ...base, kind: 'conic', angle: 180 })).toBe('#FFCC00')
+})
+
+it.each(SAMPLES)('starts from %s, with colors that clearly differ', (hex) => {
+  expect(startGradient(hex).colors).toEqual([hex, nextColor([hex])])
+  const made = readyMade(hex)
+  expect(made.length).toBeGreaterThanOrEqual(5)
+  expect(new Set(made.map(({ colors }) => colors.join())).size).toBe(made.length)
+  for (const { colors } of [...made, startGradient(hex)]) {
+    expect(colors[0]).toBe(hex)
+    expect(new Set(colors).size).toBe(colors.length)
+    for (const color of colors) expect(color).toMatch(/^#[0-9A-F]{6}$/)
+  }
+})
+
+it.each(SAMPLES)('adds colors after %s without repeating one', (hex) => {
+  for (const { colors } of [startGradient(hex), ...readyMade(hex)]) {
+    const all = [...colors]
+    while (all.length < MAX_GRADIENT_COLORS) all.push(nextColor(all))
+    expect(new Set(all).size).toBe(MAX_GRADIENT_COLORS)
+  }
+})

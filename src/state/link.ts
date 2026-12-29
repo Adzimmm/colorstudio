@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
-import { FAMILIES, parseColor, type Family, type Hex } from '../engine'
+import { FAMILIES, GRADIENT_KINDS, MAX_GRADIENT_COLORS, parseColor, startGradient, type Family, type Gradient, type Hex } from '../engine'
 
 export const DEFAULT_COLOR: Hex = '#70E6D2'
 export const DEFAULT_BACKGROUND: Hex = '#FFFFFF'
@@ -16,6 +16,7 @@ export type Route = {
   | { screen: 'color'; hex: Hex }
   | { screen: 'contrast'; text: Hex; background: Hex }
   | { screen: 'image'; hex: Hex }
+  | { screen: 'gradients'; gradient: Gradient }
   | { screen: 'library'; query: string; family: Family | null }
 )
 
@@ -28,8 +29,27 @@ function readColor(params: URLSearchParams, name: string, fallback: Hex) {
   return { hex: hex ?? fallback, invalid: hex === null }
 }
 
+/** One colour alone gets a second one that goes with it. */
+function readGradient(params: URLSearchParams): { gradient: Gradient; invalid: boolean } {
+  const colors = (params.get('c') ?? DEFAULT_COLOR).split('-', MAX_GRADIENT_COLORS).map(parseColor)
+  const known = colors.filter((hex) => hex !== null)
+  const invalid = known.length < colors.length
+  const start = startGradient(invalid ? DEFAULT_COLOR : known[0]!)
+  const angle = /^\d{1,3}$/.test(params.get('a') ?? '') ? Number(params.get('a')) : start.angle
+  return {
+    invalid,
+    gradient: {
+      colors: invalid || known.length < 2 ? start.colors : known,
+      kind: GRADIENT_KINDS.find((kind) => kind === params.get('g')) ?? start.kind,
+      angle: angle <= 360 ? angle : start.angle,
+      smooth: params.get('m') !== 'classic',
+    },
+  }
+}
+
 /**
- * Reads `/?c=70e6d2`, `/contrast?t=70e6d2&b=ffffff`, `/image?c=70e6d2` or `/library?q=sea&f=blue`.
+ * Reads `/?c=70e6d2`, `/contrast?t=70e6d2&b=ffffff`, `/image?c=70e6d2`,
+ * `/gradients?c=70e6d2-7086e6&g=conic&a=45&m=classic` or `/library?q=sea&f=blue`.
  * Every other parameter is ignored. The folder of the app may come first.
  */
 export function readRoute(pathname: string, search: string, base = BASE): Route {
@@ -45,6 +65,7 @@ export function readRoute(pathname: string, search: string, base = BASE): Route 
   }
   // Only the picked colour is in the link. The image itself never leaves the device.
   if (path === '/image') return { screen: 'image', ...readColor(params, 'c', DEFAULT_COLOR) }
+  if (path === '/gradients') return { screen: 'gradients', ...readGradient(params) }
   if (path === '/library') {
     return {
       screen: 'library', invalid: false, query: params.get('q') ?? '',
@@ -61,6 +82,11 @@ export const colorUrl = (hex: Hex) => `${BASE}/?c=${digits(hex)}`
 export const contrastUrl = (text: Hex, background: Hex) => `${BASE}/contrast?t=${digits(text)}&b=${digits(background)}`
 export const imageUrl = (hex: Hex) => `${BASE}/image?c=${digits(hex)}`
 
+/** Leaves out what is as usual, so most links stay short. */
+export function gradientsUrl({ colors, kind, angle, smooth }: Gradient): string {
+  return `${BASE}/gradients?c=${colors.map(digits).join('-')}${kind === 'linear' ? '' : `&g=${kind}`}${angle === 90 ? '' : `&a=${angle}`}${smooth ? '' : '&m=classic'}`
+}
+
 export function libraryUrl(query = '', family: Family | null = null): string {
   const params = new URLSearchParams()
   if (query) params.set('q', query)
@@ -72,6 +98,7 @@ function routeUrl(route: Route): string {
   if (route.screen === 'color') return colorUrl(route.hex)
   if (route.screen === 'contrast') return contrastUrl(route.text, route.background)
   if (route.screen === 'image') return imageUrl(route.hex)
+  if (route.screen === 'gradients') return gradientsUrl(route.gradient)
   return libraryUrl(route.query, route.family)
 }
 

@@ -16,7 +16,7 @@ const GUIDES: Record<GuideId, readonly Step[]> = {
     { target: 'field', title: 'Type a color', text: 'Enter a code or a name, such as #3366CC or Coral.' },
     { target: 'adjust', title: 'Or find one by eye', text: 'Drag on the wheel, then fine-tune with the sliders. CMYK is here too.' },
     { target: 'ramps', title: 'Lighter, darker, softer', text: 'Pick any step to use it. Related colors that go well together are below.' },
-    { target: 'screens', title: 'More to explore', text: 'Tools checks if text is easy to read and picks colors from an image. Library has thousands of named colors.' },
+    { target: 'screens', title: 'More to explore', text: 'Tools checks if text is easy to read, picks colors from an image and makes gradients. Library has thousands of named colors.' },
     { target: 'menu', title: 'Take it with you', text: 'Export your colors, copy a link to them, or open the guide of any screen again.' },
   ],
   contrast: [
@@ -32,6 +32,12 @@ const GUIDES: Record<GuideId, readonly Step[]> = {
     { target: 'photo', title: 'Press anywhere to pick', text: 'Press or drag on the image to pick the color there.' },
     { target: 'palette', title: 'Its main colors', text: 'These are found for you. Press one to use it.' },
     { target: 'picked', title: 'Take the color with you', text: 'Copy any of its codes, or open it in Color to find shades and related colors.' },
+  ],
+  gradients: [
+    { target: 'gradient-colors', title: 'Start with your colors', text: 'Type a color, or press its circle for the wheel. A gradient can have up to five.' },
+    { target: 'ready-made', title: 'Or take one that is ready', text: 'These are made from your first color. Press one to use it.' },
+    { target: 'gradient-style', title: 'Change how it flows', text: 'Choose a type, turn it with Angle, and compare the two blends.' },
+    { target: 'gradient-code', title: 'Take it with you', text: 'Press Copy CSS, then paste it into your code.' },
   ],
   library: [
     { target: 'search', title: 'Search by name or code', text: 'Type a name such as Coral. Type a code to see the names closest to it.' },

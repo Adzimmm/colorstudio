@@ -48,6 +48,16 @@ export const ImageIcon = ({ filled, ...props }: TabProps) => filled ? (
     <path d="M4 15.58l3.45-2.44a1.6 1.6 0 0 1 2 .12l1.75 1.59 2.99-2.99a1.6 1.6 0 0 1 2.24-.02l3.57 3.42" />
   </Icon>
 )
+export const GradientIcon = ({ filled, ...props }: TabProps) => (
+  <Icon {...props}>
+    <rect x="3.750" y="5.250" width="16.500" height="13.500" rx="3" />
+    {filled ? (
+      <g fill="currentColor" stroke="none"><path d="M6.750 5.250H9.500v13.500H6.750a3 3 0 0 1-3-3v-7.500a3 3 0 0 1 3-3z" /><path opacity="0.6" d="M9.500 5.250h3v13.500h-3z" /><path opacity="0.3" d="M12.500 5.250h3v13.500h-3z" /></g>
+    ) : (
+      <><path strokeWidth="2.750" d="M8 9v6" /><path strokeWidth="1.750" d="M12 9v6" /><path strokeWidth="1" d="M15.750 9v6" /></>
+    )}
+  </Icon>
+)
 export const ToolsIcon = ({ filled, ...props }: TabProps) => (
   <Icon {...props}>
     <path d="M3.750 8h6M16.250 8h4M3.750 16h4M14.250 16h6" />
@@ -72,6 +82,7 @@ export const CopyIcon = (props: Props) => (
   <Icon {...props}><rect x="8.750" y="8.750" width="11" height="11" rx="2.750" /><path d="M15.250 8.750V7A2.750 2.750 0 0 0 12.500 4.250H7A2.750 2.750 0 0 0 4.250 7v5.500A2.750 2.750 0 0 0 7 15.250h1.750" /></Icon>
 )
 export const CheckIcon = (props: Props) => <Icon strokeWidth="2.250" {...props}><path d="M5 12.750 9.750 17.500 19 7" /></Icon>
+export const PlusIcon = (props: Props) => <Icon strokeWidth="2.250" {...props}><path d="M12 5.500v13M5.500 12h13" /></Icon>
 export const CrossIcon = (props: Props) => <Icon strokeWidth="2.250" {...props}><path d="m6.500 6.500 11 11M17.500 6.500l-11 11" /></Icon>
 export const WarnIcon = (props: Props) => <Icon strokeWidth="2" {...props}><circle cx="12" cy="12" r="8" /><path d="M12 8v4.500M12 15.750v.010" /></Icon>
 export const SwapIcon = (props: Props) => <Icon {...props}><path d="M5 8.500h13M14.500 5 18 8.500 14.500 12M19 15.500H6M9.500 12 6 15.500 9.500 19" /></Icon>

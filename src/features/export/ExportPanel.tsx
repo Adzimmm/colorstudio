@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Choice } from '../../components/Choice'
 import { CheckIcon, CrossIcon } from '../../components/icons'
 import type { Hex } from '../../engine'
@@ -111,11 +111,12 @@ export function ExportPanel({ groups, topColor, onClose }: Props) {
 }
 
 /** Shows each colour next to its code. The samples hold no text, so selecting the code still copies only the code. */
-const WithSamples = ({ text }: { text: string }) =>
+export const WithSamples = ({ text }: { text: string }) =>
   text.split(/(#[0-9A-F]{6})/).map((part, i) =>
     i % 2 === 0 ? part : (
-      <Fragment key={i}>
+      // The sample stays with its code where a long line wraps.
+      <span key={i} className="whitespace-nowrap">
         <span aria-hidden="true" className="mr-1.5 inline-block size-[1em] rounded-[0.25em] align-[-0.125em] ring-1 ring-black/20 ring-inset" style={{ background: part }} />
         {part}
-      </Fragment>
+      </span>
     ))

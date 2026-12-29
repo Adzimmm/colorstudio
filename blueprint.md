@@ -1,6 +1,6 @@
 # ColorStudio blueprint
 
-Version 1 · Built · Updated 25 December 2026
+Version 1 · Built · Updated 29 December 2026
 
 ## 1. Product
 
@@ -18,8 +18,9 @@ Version 1 · Built · Updated 25 December 2026
 |---|---|---|
 | Colour input and conversion | Palette generator | Button generator |
 | Tints, shades, tones, and a 50–950 scale | Colour names in Malay | Accounts |
-| Sliders for finding a colour by eye, and for CMYK | Gradients, quizzes | |
+| Sliders for finding a colour by eye, and for CMYK | Quizzes, dragging the colours of a gradient, gradients as PNG, mesh gradients | |
 | Related colours from colour theory, on a colour wheel | Saved palettes on the device | Ads and session recording |
+| Gradients from 2 to 5 colours | | |
 | Contrast check and Auto adjust | Colour-blindness simulation | "Exact" CMYK without an ICC profile |
 | Colours and a palette from an image | Dark interface | |
 | Colour name dictionary in English | | |
@@ -33,6 +34,7 @@ ColorStudio
 ├── Color      /?c=70e6d2
 ├── Contrast   /contrast?t=70e6d2&b=ffffff
 ├── Image      /image?c=70e6d2
+├── Gradients  /gradients?c=70e6d2-7084e6&g=conic&a=45&m=classic
 ├── Library    /library?q=sea&f=blue
 └── Export     panel, opens over Color, Contrast and Image
 ```
@@ -50,7 +52,7 @@ ColorStudio
 
 ## 3. Screens
 
-Every screen has the same frame. Color, Contrast and Image fill the top with the colour itself, and a white sheet with the results slides over it. Navigation, input and actions float above as glass.
+Every screen has the same frame. Color, Contrast, Image and Gradients fill the top with the colour itself, and a white sheet with the results slides over it. Navigation, input and actions float above as glass.
 
 ### 3.1 Color
 
@@ -165,7 +167,37 @@ Before an image is open, a large "Choose image" button takes its place.
 - A new image starts with the strongest colour of its palette, because the largest area is often a plain background.
 - The marker hides while the colour comes from another screen.
 
-### 3.4 Library
+### 3.4 Gradients
+
+```
+Desktop
+┌──────────────────────────────────────────────────────────────────────────┐
+│ (ColorStudio)          (Color  Tools▾  Library)           (☺ Coffee) (≡) │
+│                                                                          │
+│                      the gradient, edge to edge                          │
+├────────────────────────────────────┬─────────────────────────────────────┤
+│ Colors                   ⇄ Reverse │ Ready-made                          │
+│ (● #70E6D2     ) (● #7084E6     )  │ ▭ Soft      ▭ Bold      ▭ Trio      │
+│ [+ Add color]                      │ ▭ Light     ▭ Deep      ▭ Sunset    │
+│                                    │                                     │
+│ Style                              │ CSS                                 │
+│ [ Linear | Radial | Conic ]        │ background: linear-gradient(…);     │
+│ Angle ━━━●━━━━━━━━━ 90°            │ background: linear-gradient(…);     │
+│ [ Smooth | Classic ]               │ [            Copy CSS             ] │
+└────────────────────────────────────┴─────────────────────────────────────┘
+
+Phone: colours → ready-made → style → CSS, in one column.
+```
+
+- It opens with the colour from the other screens, and a second one that goes with it. The other screens go on with the first colour.
+- Two to five colours, always spread evenly. Each has the same field as on Contrast. A new one goes at the end. Remove shows from three colours, and Add color hides at five.
+- **Ready-made:** all start with the first colour, so using one leaves the others in place. Using one changes only the colours, not the style. For a neutral colour, Ocean, Berry and Meadow take the place of Soft, Bold and Trio. Near white Light is left out, and near black Deep.
+- Angle is hidden for Radial, and comes back with the same value.
+- The link leaves out what is as usual: linear, 90° and Smooth.
+- **Copy CSS** copies what is on screen. Smooth has a plain line first, for browsers that cannot mix in OKLab.
+- Over a gradient, the glass keeps dark text on a white tint, because no clear glass is safe there.
+
+### 3.5 Library
 
 ```
 Desktop
@@ -193,7 +225,7 @@ Phone: two or three tiles per row. The families scroll sideways.
 - The page names its sources and links to them, and to the licence of the names.
 - It is made ready in spare time after another screen opens, so it opens quickly.
 
-### 3.5 Export panel
+### 3.6 Export panel
 
 A floating glass panel: at the side on desktop, at the bottom on phone.
 
@@ -207,14 +239,14 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 - **Token names on Image:** `color-main` for the picked colour, and `color-palette-1` to `-6`.
 - Shows a code preview with a sample beside each code, and one Copy button, which confirms with "Copied". The samples are not copied.
 
-### 3.6 Visual rules
+### 3.7 Visual rules
 
 - The only strong colour on screen is the user's. The interface itself is white, grey and near-black, plus red and green for Fail and Pass, and blue for Auto adjust while it can be pressed.
 - Glass is only for things people press: navigation, input over colour, actions and the Export panel. Samples and results are flat on white, so nothing tints the colours being judged.
 - Over the main colour, glass text is black or white, whichever is stronger, and always reaches 4.5:1.
 - The device's own system font, in the iOS text sizes. Sizes follow the reader's own setting.
 - The header has the logo and any field at the left, the tabs in the middle, and coffee and the menu at the right. The tabs never move between screens.
-- **Tools** holds Contrast and Image. It opens with a press or a tap, and already when a mouse is over it. A press keeps it open. On phones it opens upwards from the bar at the bottom.
+- **Tools** holds Contrast, Image and Gradients. It opens with a press or a tap, and already when a mouse is over it. A press keeps it open. On phones it opens upwards from the bar at the bottom.
 - The menu at the end of the header holds Export, "Copy link" and "Show guide". Escape or a press elsewhere closes it.
 - Every screen has its own short guide, which opens by itself on the first visit to that screen. Image has a second one, for once an image is open. A guide dims the page except for one part at a time, and explains it in a speech bubble that points at it, with Next, Back and Skip. Finishing or skipping it is remembered on the device for each screen, and nothing is sent. "Show guide" in the menu opens the guide of the screen in view.
 - "Buy me a coffee" in the header opens a panel with a DuitNow QR code, and a button that saves the code, because a phone cannot scan its own screen. The picture is part of the app, so nothing loads from a payment service. Below 1280 px only its cup shows. Every screen ends with the copyright line.
@@ -237,6 +269,7 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 | Color wheel and sliders | Hue, Saturation and Brightness are HSB. Where HEX rounds too much to tell, such as in black, the marker stays where it was. Temperature moves the colour toward orange (65°) or blue in OKLab, by 0.12 at the ends. |
 | CMYK | The plain formula: black is 1 minus the strongest RGB channel, and each ink is what is still missing. No ICC profile, so it is an estimate. |
 | Related colours | Turns on the same colour wheel: complementary 180°, split 150° and 210°, analogous ±30°, triadic 120° and 240°, square every 90°, tetradic 60°, 180° and 240°. Saturation and brightness stay as they are, so a vivid colour gets vivid partners: yellow gets blue, and `#3366CC` gets `#CC9933`. |
+| Gradients | Smooth mixes in OKLab, Classic in sRGB. Conic ends on its first colour, so that no hard line shows. Soft turns the hue by 30°, Bold by 180°, and Trio by 120° and 240°. Light and Deep go to the seventh tint and shade. Sunset goes on to a pink and an orange. |
 | Monochromatic | 5 steps from light to dark in the same hue, with the main colour as one of them |
 | Inverse | 255 minus each RGB channel, always labelled separately from complementary. It also turns light into dark, so the two are only the same for colours in between, such as `#3366CC`. |
 | Greys | No hue rotation; show "No related hues for a neutral color" |
@@ -283,12 +316,12 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 | Images | The browser's own canvas, in a worker, so the page never stands still while a photo opens |
 | Tests | Vitest for colour rules, Playwright for screens |
 | Offline | PWA |
-| Hosting | GitHub Pages, https://adzimmm.github.io/colorstudio/, published by `.github/workflows/pages.yml` after every push to `main`. `npm run build:pages` makes a page for each screen, so that links open directly. Any other static host works with `npm run build`, when it serves `index.html` for `/contrast`, `/image` and `/library`. |
+| Hosting | GitHub Pages, https://adzimmm.github.io/colorstudio/, published by `.github/workflows/pages.yml` after every push to `main`. `npm run build:pages` makes a page for each screen, so that links open directly. Any other static host works with `npm run build`, when it serves `index.html` for `/contrast`, `/image`, `/gradients` and `/library`. |
 
 ```
 src/
 ├── engine/      pure colour functions, no interface code
-├── features/    color, contrast, image, library, export
+├── features/    color, contrast, image, gradients, library, export
 ├── components/  frame, input, ramp, glass, copy, icons
 └── state/       link parameters and history
 ```
@@ -336,6 +369,7 @@ Read in Apple's and WebKit's notes, not tested: images open in a worker from Saf
 22. A copied CMYK code gives the same HEX back. Dragging one ink leaves the others in place.
 23. Going back to the Library returns to the same place, with all of its names.
 24. A press on the color wheel gives the colour that is painted there. The complementary colour is on the opposite side, and the Hue slider moves the marker in a circle.
+25. The copied CSS is the gradient on screen, and the browser reads every line of it.
 
 `npm test` checks the engine, and `npm run test:e2e` checks the screens in Chrome. Safari was checked by hand in the iPhone 17e simulator, in the browser and from the Home Screen. Firefox, a real phone and a real screen reader are not tested yet.
 
@@ -351,8 +385,9 @@ Read in Apple's and WebKit's notes, not tested: images open in a worker from Saf
 8. Sliders, 50–950 scale, eyedropper mark and speed
 9. Image screen
 10. Colour theory palettes, CMYK and a larger Library
+11. Gradients
 
-All ten are done, and the app is published.
+All eleven are done, and the app is published.
 
 ## 9. Sources and limits
 

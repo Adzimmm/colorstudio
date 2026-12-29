@@ -12,7 +12,7 @@ export default defineConfig({
     baseURL: 'http://localhost:4173',
     channel: 'chrome',
     // As on later visits. guide.spec.ts tests the first one.
-    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: ['', '-contrast', '-image', '-picture', '-library'].map((screen) => ({ name: `colorstudio:guide-seen${screen}`, value: '1' })) }] },
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: ['', '-contrast', '-image', '-picture', '-gradients', '-library'].map((screen) => ({ name: `colorstudio:guide-seen${screen}`, value: '1' })) }] },
   },
   webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', port: 4173 },
 })

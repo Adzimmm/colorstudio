@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorUrl, contrastUrl, imageUrl, libraryUrl, readRoute } from './link'
+import { colorUrl, contrastUrl, gradientsUrl, imageUrl, libraryUrl, readRoute } from './link'
 
 describe('readRoute', () => {
   it.each([
@@ -40,6 +40,21 @@ describe('readRoute', () => {
     ['?f=nope', '', null],
   ])('reads Library %j', (search, query, family) =>
     expect(readRoute('/library', search)).toEqual({ screen: 'library', query, family, invalid: false }))
+})
+
+it.each([
+  ['', ['#70E6D2', '#7084E6'], {}, false],
+  ['?c=3366cc-ffcc00', ['#3366CC', '#FFCC00'], {}, false],
+  ['?c=3366cc-ffcc00&g=conic&a=0&m=classic', ['#3366CC', '#FFCC00'], { kind: 'conic', angle: 0, smooth: false }, false],
+  ['?c=111111-222222-333333-444444-555555-666666', ['#111111', '#222222', '#333333', '#444444', '#555555'], {}, false],
+  ['?c=3366cc-ffcc00&g=nope&a=999&m=nope', ['#3366CC', '#FFCC00'], {}, false],
+  ['?c=3366cc-nope', ['#70E6D2', '#7084E6'], {}, true],
+])('reads Gradients %j', (search, colors, other, invalid) => {
+  const route = readRoute('/gradients', search)
+  expect(route).toEqual({ screen: 'gradients', invalid, gradient: { colors, kind: 'linear', angle: 90, smooth: true, ...other } })
+  if (route.screen !== 'gradients') throw new Error()
+  const [path, query] = gradientsUrl(route.gradient).split('?')
+  expect(readRoute(path!, `?${query}`)).toEqual({ ...route, invalid: false })
 })
 
 it('Library links keep any search text', () => {

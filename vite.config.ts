@@ -21,7 +21,7 @@ export default defineConfig({
         id: base,
         name: 'ColorStudio',
         short_name: 'ColorStudio',
-        description: 'Enter a color, or pick one from an image, and get its name, tints, shades, tones, contrast checks and code.',
+        description: 'Enter a color, or pick one from an image, and get its name, tints, shades, tones, contrast checks, gradients and code.',
         lang: 'en',
         start_url: base,
         display: 'standalone',
