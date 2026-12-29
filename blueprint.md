@@ -178,7 +178,7 @@ Desktop
 ├────────────────────────────────────┬─────────────────────────────────────┤
 │ Colors                   ⇄ Reverse │ Ready-made                          │
 │ (● #70E6D2     ) (● #7084E6     )  │ Favorites                           │
-│ [+ Add color]                      │ ▭ Sunset    ▭ Peach     ▭ Candy     │
+│ [+ Add color] [⤨ Random]           │ ▭ Sunset    ▭ Peach     ▭ Candy     │
 │                                    │ ▭ Twilight  ▭ Ocean     ▭ Lagoon    │
 │ Style                              │ ▭ Northern  ▭ Ember     ▭ Lilac     │
 │ [ Linear | Radial | Conic ]        │ ▭ Gold      ▭ Rose gold ▭ Silver    │
@@ -196,6 +196,7 @@ Phone: colours → ready-made → style → CSS, in one column.
 - It opens with the colour from the other screens, and a second one that goes with it. The other screens go on with the first colour.
 - Two to five colours, always spread evenly. Each has the same field as on Contrast. A new one goes at the end. Remove shows from three colours, and Add color hides at five.
 - **Ready-made:** twelve favorites that never change, three of them metals: Gold, Rose gold and Silver, and six made from the first colour. Those six all start with it, so using one leaves the others in place. Using any of them changes only the colours, not the style. A neutral colour goes on to blue.
+- **Random** gives two to four new colours and keeps the style. They are always close in hue: half of them clear, and the others pale or with a dark start. Every press adds a history entry, so Back returns to one that was better.
 - Angle is hidden for Radial, and comes back with the same value.
 - The link leaves out what is as usual: linear, 90° and Smooth.
 - **Copy CSS** copies what is on screen. Smooth has a plain line first, for browsers that cannot mix in OKLab.

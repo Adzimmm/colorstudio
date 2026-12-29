@@ -83,6 +83,22 @@ test('the wheel, the angle and the ready-made ones each add one history entry', 
   await expect(angle).toHaveValue('90')
 })
 
+test('Random gives other colors on every press, keeps the style, and Back returns to the last ones', async ({ page }) => {
+  await page.goto('/gradients?c=3366cc-ffcc00&g=radial')
+  const random = page.getByRole('button', { name: 'Random' })
+  const seen = [page.url()]
+  for (let i = 0; i < 5; i++) {
+    await random.press('Enter')
+    await expect(page).not.toHaveURL(seen.at(-1)!)
+    expect(page.url()).toMatch(/\/gradients\?c=[0-9a-f]{6}(-[0-9a-f]{6}){1,3}&g=radial$/)
+    seen.push(page.url())
+  }
+  await expect(random).toBeFocused()
+  expect(new Set(seen).size).toBe(6)
+  await page.goBack()
+  await expect(page).toHaveURL(seen[4]!)
+})
+
 test('radial has no angle, but keeps it for later', async ({ page }) => {
   await page.goto('/gradients?c=3366cc-ffcc00&a=30')
   await page.getByText('Radial').click()

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toLch, type Hex } from './color'
 import { fromHsb } from './hsb'
-import { FAVORITES, gradientCss, gradientImage, gradientTop, MAX_GRADIENT_COLORS, nextColor, readyMade, startGradient, type Gradient } from './gradient'
+import { FAVORITES, gradientCss, gradientImage, gradientTop, MAX_GRADIENT_COLORS, nextColor, randomColors, readyMade, startGradient, type Gradient } from './gradient'
 
 const base: Gradient = { colors: ['#3366CC', '#FFCC00'], kind: 'linear', angle: 90, smooth: true }
 const SAMPLES: Hex[] = ['#70E6D2', '#3366CC', '#FF0000', '#FFFF00', '#FFFFFF', '#000000', '#808080', '#010102', '#FAF0E6', '#1A0033']
@@ -47,7 +47,9 @@ it('never passes through gray on the way between two ready-made colors', () => {
   const strong: Hex[] = Array.from({ length: 24 }, (_, i) => fromHsb({ hue: i * 15, saturation: 80, brightness: 85 }))
   // Pastel and Mist fade on purpose.
   const made = strong.flatMap(readyMade).filter(({ name }) => name !== 'Pastel' && name !== 'Mist')
-  for (const { name, colors } of [...FAVORITES, ...made]) {
+  const random = Array.from({ length: 1000 }, () => ({ name: 'Random', colors: randomColors() }))
+  for (const { name, colors } of [...FAVORITES, ...made, ...random]) {
+    expect(new Set(colors).size, `${name} ${colors}`).toBe(colors.length)
     for (let i = 1; i < colors.length; i++) {
       const [from, to] = [colors[i - 1]!, colors[i]!]
       const middle = gradientTop({ ...base, colors: [from, to] })

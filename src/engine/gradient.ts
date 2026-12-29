@@ -122,3 +122,23 @@ export function readyMade(hex: Hex): ReadyMade[] {
     { name: 'Night', colors: l < 0.35 ? [hex, at(0.42, 0.16, dusk(40)), at(0.65, 0.18, dusk(40) + 30)] : [hex, at(0.48, 0.16, dusk(50)), at(0.25, 0.09, dusk(100))] },
   ]
 }
+
+/**
+ * Two to four colours by chance, but never any colours: neighbours stay close in hue, and each hue is at its clearest.
+ * Half of them are clear all over, and the others are pale or start in the dark. `random` gives numbers from 0 to 1.
+ */
+export function randomColors(random: () => number = Math.random): Hex[] {
+  const between = (low: number, high: number) => low + (high - low) * random()
+  const count = 2 + Math.floor(random() * 3)
+  const mood = random()
+  const turn = between(28, 50) * (random() < 0.5 ? -1 : 1)
+  const deep = mood >= 0.75
+  // Only blue, violet and plum look good when they are dark.
+  const start = deep ? between(255, 355) : between(0, 360)
+  return Array.from({ length: count }, (_, i) => {
+    const hue = start + turn * i
+    if (deep && i === 0) return fromLch({ l: 0.32, c: 0.16, h: around(hue) })
+    if (mood >= 0.5 && !deep) return fromLch({ l: i % 2 === 0 ? 0.93 : 0.88, c: 0.09, h: around(hue) })
+    return clear(hue, 0.2)
+  })
+}

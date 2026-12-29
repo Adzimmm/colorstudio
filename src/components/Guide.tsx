@@ -34,7 +34,7 @@ const GUIDES: Record<GuideId, readonly Step[]> = {
     { target: 'picked', title: 'Take the color with you', text: 'Copy any of its codes, or open it in Color to find shades and related colors.' },
   ],
   gradients: [
-    { target: 'gradient-colors', title: 'Start with your colors', text: 'Type a color, or press its circle for the wheel. A gradient can have up to five.' },
+    { target: 'gradient-colors', title: 'Start with your colors', text: 'Type a color, or press its circle for the wheel. A gradient can have up to five. Random picks them for you.' },
     { target: 'ready-made', title: 'Or take one that is ready', text: 'Press one to use it. The last six are made from your first color.' },
     { target: 'gradient-style', title: 'Change how it flows', text: 'Choose a type, turn it with Angle, and compare the two blends.' },
     { target: 'gradient-code', title: 'Take it with you', text: 'Press Copy CSS, then paste it into your code.' },

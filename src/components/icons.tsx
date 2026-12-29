@@ -87,5 +87,6 @@ export const CrossIcon = (props: Props) => <Icon strokeWidth="2.250" {...props}>
 export const WarnIcon = (props: Props) => <Icon strokeWidth="2" {...props}><circle cx="12" cy="12" r="8" /><path d="M12 8v4.500M12 15.750v.010" /></Icon>
 export const SwapIcon = (props: Props) => <Icon {...props}><path d="M5 8.500h13M14.500 5 18 8.500 14.500 12M19 15.500H6M9.500 12 6 15.500 9.500 19" /></Icon>
 export const ResetIcon = (props: Props) => <Icon {...props}><path d="M4.750 4.750v4.500h4.500M5.250 9a7.500 7.500 0 1 1-.6 4.500" /></Icon>
+export const ShuffleIcon = (props: Props) => <Icon {...props}><path d="M4 7.500h2.500c4.500 0 6 9 10.500 9h3M4 16.500h2.500c1.600 0 2.800-1.100 3.800-2.600M13.200 10.100c1-1.500 2.200-2.600 3.800-2.600h3M17.250 4.750 20 7.500l-2.750 2.750M17.250 13.750 20 16.500l-2.750 2.750" /></Icon>
 export const SearchIcon = (props: Props) => <Icon {...props}><circle cx="10.750" cy="10.750" r="6" /><path d="m15.250 15.250 4.500 4.500" /></Icon>
 export const ChevronIcon = (props: Props) => <Icon {...props}><path d="m9.500 6 6 6-6 6" /></Icon>

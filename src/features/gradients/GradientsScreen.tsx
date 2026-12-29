@@ -2,8 +2,8 @@ import { useMemo, useRef } from 'react'
 import { Choice } from '../../components/Choice'
 import { ColorInput } from '../../components/ColorInput'
 import { useCopy } from '../../components/copy'
-import { CheckIcon, CopyIcon, CrossIcon, PlusIcon, SwapIcon } from '../../components/icons'
-import { FAVORITES, gradientCss, MAX_GRADIENT_COLORS, MIN_GRADIENT_COLORS, nextColor, readyMade, type Gradient, type Hex, type ReadyMade } from '../../engine'
+import { CheckIcon, CopyIcon, CrossIcon, PlusIcon, ShuffleIcon, SwapIcon } from '../../components/icons'
+import { FAVORITES, gradientCss, MAX_GRADIENT_COLORS, MIN_GRADIENT_COLORS, nextColor, randomColors, readyMade, type Gradient, type Hex, type ReadyMade } from '../../engine'
 import { WithSamples } from '../export/ExportPanel'
 import { AngleSlider } from './AngleSlider'
 import { paint } from './paint'
@@ -59,15 +59,18 @@ export function GradientsScreen({ gradient, onPreview, onCommit }: Props) {
               ))}
             </ol>
           </div>
-          {colors.length < MAX_GRADIENT_COLORS && (
-            <button type="button" className="button mt-3" onClick={() => {
-              const next = [...colors, nextColor(colors)]
-              if (next.length === MAX_GRADIENT_COLORS) setColors(next)
-              else onCommit({ ...gradient, colors: next })
-            }}>
-              <PlusIcon />Add color
-            </button>
-          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {colors.length < MAX_GRADIENT_COLORS && (
+              <button type="button" className="button" onClick={() => {
+                const next = [...colors, nextColor(colors)]
+                if (next.length === MAX_GRADIENT_COLORS) setColors(next)
+                else onCommit({ ...gradient, colors: next })
+              }}>
+                <PlusIcon />Add color
+              </button>
+            )}
+            <button type="button" className="button" onClick={() => onCommit({ ...gradient, colors: randomColors() })}><ShuffleIcon />Random</button>
+          </div>
         </section>
 
         <section data-guide="ready-made" aria-labelledby="ready-made" className="min-w-0 self-start md:col-start-2 md:row-span-3 md:row-start-1">
