@@ -73,9 +73,9 @@ test('the wheel, the angle and the ready-made ones each add one history entry', 
   await page.mouse.up()
   await expect(page).toHaveURL('/gradients?c=3366cc-ffffff&a=180')
 
-  await page.getByRole('button', { name: 'Bold' }).click()
-  await expect(page).toHaveURL('/gradients?c=3366cc-cc9933&a=180')
-  await expect(page.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Ocean' }).click()
+  await expect(page).toHaveURL('/gradients?c=0b3c8c-1789d8-5fe0e6&a=180')
+  await expect(page.getByRole('button', { name: 'Ocean' })).toHaveAttribute('aria-pressed', 'true')
   expect(await entries(page)).toBe(before + 3)
   await page.goBack()
   await expect(field(page, 2)).toHaveValue('#FFFFFF')

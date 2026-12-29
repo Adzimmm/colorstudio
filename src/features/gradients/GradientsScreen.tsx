@@ -3,7 +3,7 @@ import { Choice } from '../../components/Choice'
 import { ColorInput } from '../../components/ColorInput'
 import { useCopy } from '../../components/copy'
 import { CheckIcon, CopyIcon, CrossIcon, PlusIcon, SwapIcon } from '../../components/icons'
-import { gradientCss, MAX_GRADIENT_COLORS, MIN_GRADIENT_COLORS, nextColor, readyMade, type Gradient, type Hex } from '../../engine'
+import { FAVORITES, gradientCss, MAX_GRADIENT_COLORS, MIN_GRADIENT_COLORS, nextColor, readyMade, type Gradient, type Hex, type ReadyMade } from '../../engine'
 import { WithSamples } from '../export/ExportPanel'
 import { AngleSlider } from './AngleSlider'
 import { paint } from './paint'
@@ -34,7 +34,7 @@ export function GradientsScreen({ gradient, onPreview, onCommit }: Props) {
   return (
     <>
       <h1 className="sr-only">Gradients</h1>
-      <div className="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2 lg:gap-x-16">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2 md:grid-rows-[auto_auto_1fr] lg:gap-x-16">
         <section aria-labelledby="gradient-colors" className="@container min-w-0">
           <div data-guide="gradient-colors">
             <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
@@ -70,22 +70,10 @@ export function GradientsScreen({ gradient, onPreview, onCommit }: Props) {
           )}
         </section>
 
-        <section data-guide="ready-made" aria-labelledby="ready-made" className="min-w-0 self-start">
+        <section data-guide="ready-made" aria-labelledby="ready-made" className="min-w-0 self-start md:col-start-2 md:row-span-3 md:row-start-1">
           <h2 id="ready-made" className="flex min-h-11 items-center font-semibold">Ready-made</h2>
-          <p className="mb-3 text-sm text-soft">Made from your first color.</p>
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(5.5rem,30%)),1fr))] gap-3">
-            {made.map(({ name, colors: ready }) => {
-              const current = ready.join() === colors.join()
-              return (
-                <li key={name}>
-                  <button type="button" aria-pressed={current} onClick={() => onCommit({ ...gradient, colors: ready })} className="group w-full rounded-2xl text-sm">
-                    <span className="block h-16 rounded-2xl inset-ring inset-ring-black/10 transition group-active:scale-97" style={{ background: paint({ ...gradient, colors: ready }) }} />
-                    <span className="flex min-h-8 items-center justify-center gap-1 font-medium">{current && <CheckIcon />}{name}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          <ReadyList id="favorites" title="Favorites" items={FAVORITES} gradient={gradient} onCommit={onCommit} />
+          <ReadyList id="yours" title="From your first color" items={made} gradient={gradient} onCommit={onCommit} />
         </section>
 
         <section data-guide="gradient-style" aria-labelledby="gradient-style" className="min-w-0 self-start">
@@ -113,6 +101,34 @@ export function GradientsScreen({ gradient, onPreview, onCommit }: Props) {
           <button type="button" onClick={() => copy(css, 'CSS copied')} className="button button-primary mt-4 w-full"><CopyIcon />Copy CSS</button>
         </section>
       </div>
+    </>
+  )
+}
+
+interface ReadyListProps extends Pick<Props, 'gradient' | 'onCommit'> {
+  id: string
+  title: string
+  items: readonly ReadyMade[]
+}
+
+/** Shows each one in the style that is chosen now, because using it keeps that style. */
+function ReadyList({ id, title, items, gradient, onCommit }: ReadyListProps) {
+  return (
+    <>
+      <h3 id={id} className="mt-3 mb-2 text-xs text-soft first-of-type:mt-0">{title}</h3>
+      <ul aria-labelledby={id} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(5.5rem,30%)),1fr))] gap-x-3 gap-y-1">
+        {items.map(({ name, colors }) => {
+          const current = colors.join() === gradient.colors.join()
+          return (
+            <li key={name}>
+              <button type="button" aria-pressed={current} onClick={() => onCommit({ ...gradient, colors })} className="group w-full rounded-2xl text-sm">
+                <span className="block h-16 rounded-2xl inset-ring inset-ring-black/10 transition group-active:scale-97" style={{ background: paint({ ...gradient, colors }) }} />
+                <span className="flex min-h-8 items-center justify-center gap-1 font-medium">{current && <CheckIcon />}{name}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </>
   )
 }

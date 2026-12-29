@@ -1,7 +1,6 @@
 import { formatHex, interpolate } from 'culori'
 import { fromLch, toLch, type Hex } from './color'
 import { fromHsb, toHsb } from './hsb'
-import { shades, tints } from './ramps'
 import { relatedColors } from './related'
 
 export const GRADIENT_KINDS = ['linear', 'radial', 'conic'] as const
@@ -63,33 +62,63 @@ export const startGradient = (hex: Hex): Gradient => ({ colors: [hex, nextColor(
 
 export interface ReadyMade {
   name: string
-  colors: Hex[]
+  colors: readonly Hex[]
 }
 
-const lch = (l: number, c: number, h: number) => fromLch({ l, c, h })
-const SUNSET = [lch(0.68, 0.2, 10), lch(0.83, 0.15, 75)]
-const OCEAN = [lch(0.8, 0.12, 200), lch(0.5, 0.18, 260)]
-const BERRY = [lch(0.7, 0.2, 350), lch(0.5, 0.22, 295)]
-const MEADOW = [lch(0.88, 0.17, 125), lch(0.65, 0.13, 170)]
+/** Chosen by eye, and the same for every colour. Neighbours stay close in hue, so nothing in between turns muddy. */
+export const FAVORITES: readonly ReadyMade[] = [
+  { name: 'Sunset', colors: ['#FFB45C', '#FF6B6B', '#C44BC1'] },
+  { name: 'Peach', colors: ['#FFE0B8', '#FFB199', '#FF8FB1'] },
+  { name: 'Candy', colors: ['#FF9ECF', '#C79BFF', '#8FB8FF'] },
+  { name: 'Twilight', colors: ['#2B1B6B', '#7A3FC9', '#F07FC0'] },
+  { name: 'Ocean', colors: ['#0B3C8C', '#1789D8', '#5FE0E6'] },
+  { name: 'Lagoon', colors: ['#0FB5BA', '#5FE3A8', '#E3F97F'] },
+  { name: 'Northern', colors: ['#5B5FEF', '#2FB6E8', '#4BE8B0'] },
+  { name: 'Ember', colors: ['#7A0F3D', '#E8383F', '#FFAE3D'] },
+  { name: 'Lilac', colors: ['#EADFFF', '#C3B5FF', '#9AA8FF'] },
+  // Metal shines because light and dark bands take turns.
+  { name: 'Gold', colors: ['#B07A1E', '#F9E29C', '#D9A53A', '#FFF4C9', '#B8842A'] },
+  { name: 'Rose gold', colors: ['#B76E79', '#F7D3CC', '#D99A93', '#FFE9E3', '#BD7A7C'] },
+  { name: 'Silver', colors: ['#8E959E', '#EEF1F5', '#B4BBC4', '#FFFFFF', '#959CA6'] },
+]
 
-/** All start with the colour itself, so that using one does not change the others. */
+/** For colours without a hue of their own: a clear sky blue. */
+const NEUTRAL_HUE = 245
+/** Gradients turn dark toward this violet, because dark yellow and orange look like mud. */
+const NIGHT_HUE = 290
+
+/** How light each hue is at its clearest, as `[hue, lightness]`. Yellow has to be light, or it turns olive. */
+const CLEAREST = [[0, 0.68], [30, 0.67], [55, 0.77], [90, 0.88], [130, 0.88], [160, 0.85], [195, 0.84], [230, 0.74], [265, 0.63], [300, 0.67], [340, 0.7], [360, 0.68]] as const
+
+const around = (hue: number) => ((hue % 360) + 360) % 360
+
+/** The clear form of a hue. HEX has less room for some hues, so the chroma can come out lower. */
+function clear(hue: number, chroma: number): Hex {
+  const h = around(hue)
+  const next = CLEAREST.findIndex(([end]) => end > h)
+  const [[from, low], [to, high]] = [CLEAREST[next - 1]!, CLEAREST[next]!]
+  return fromLch({ l: low + ((high - low) * (h - from)) / (to - from), c: chroma, h })
+}
+
+/**
+ * All start with the colour itself, so that using one does not change the others. The hue moves a little at a time.
+ * Jumping to the opposite of the wheel would pass through grey.
+ */
 export function readyMade(hex: Hex): ReadyMade[] {
-  const { l } = toLch(hex)
-  const related = relatedColors(hex)
-  const made: ReadyMade[] = related
-    ? [
-        { name: 'Soft', colors: [hex, turned(hex, 30)] },
-        { name: 'Bold', colors: related.complementary },
-        { name: 'Trio', colors: related.triadic },
-      ]
-    // Without a hue there is nothing to turn.
-    : [
-        { name: 'Ocean', colors: [hex, ...OCEAN] },
-        { name: 'Berry', colors: [hex, ...BERRY] },
-        { name: 'Meadow', colors: [hex, ...MEADOW] },
-      ]
-  // Near white or black, one of these two would look like a single colour.
-  if (l < 0.95) made.push({ name: 'Light', colors: [hex, tints(hex)[6]!] })
-  if (l > 0.15) made.push({ name: 'Deep', colors: [hex, shades(hex)[6]!] })
-  return [...made, { name: 'Sunset', colors: [hex, ...SUNSET] }]
+  const { l, c, h: own } = toLch(hex)
+  const h = relatedColors(hex) ? own : NEUTRAL_HUE
+  /** The first step is between the strength of the colour and a strong one, so that it does not stand out as a stripe. */
+  const near = Math.max(0.15, (c + 0.2) / 2)
+  const at = (lightness: number, chroma: number, hue: number) => fromLch({ l: lightness, c: chroma, h: around(hue) })
+  /** The short way round to the night, and no further than it. */
+  const toNight = around(NIGHT_HUE - h + 180) - 180
+  const dusk = (most: number) => h + Math.max(-most, Math.min(most, toNight))
+  return [
+    { name: 'Glow', colors: [hex, clear(h + 30, near), clear(h + 65, 0.2)] },
+    { name: 'Fresh', colors: [hex, clear(h - 30, near), clear(h - 65, 0.2)] },
+    { name: 'Vivid', colors: [hex, clear(h + 40, near), clear(h + 85, 0.22), clear(h + 130, 0.22)] },
+    { name: 'Pastel', colors: [hex, at(0.88, 0.08, h - 25), at(0.93, 0.05, h - 60)] },
+    { name: 'Mist', colors: l > 0.93 ? [hex, at(0.8, 0.1, h)] : [hex, at(0.97, 0.025, h)] },
+    { name: 'Night', colors: l < 0.35 ? [hex, at(0.42, 0.16, dusk(40)), at(0.65, 0.18, dusk(40) + 30)] : [hex, at(0.48, 0.16, dusk(50)), at(0.25, 0.09, dusk(100))] },
+  ]
 }

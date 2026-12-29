@@ -177,13 +177,17 @@ Desktop
 │                      the gradient, edge to edge                          │
 ├────────────────────────────────────┬─────────────────────────────────────┤
 │ Colors                   ⇄ Reverse │ Ready-made                          │
-│ (● #70E6D2     ) (● #7084E6     )  │ ▭ Soft      ▭ Bold      ▭ Trio      │
-│ [+ Add color]                      │ ▭ Light     ▭ Deep      ▭ Sunset    │
-│                                    │                                     │
-│ Style                              │ CSS                                 │
-│ [ Linear | Radial | Conic ]        │ background: linear-gradient(…);     │
-│ Angle ━━━●━━━━━━━━━ 90°            │ background: linear-gradient(…);     │
-│ [ Smooth | Classic ]               │ [            Copy CSS             ] │
+│ (● #70E6D2     ) (● #7084E6     )  │ Favorites                           │
+│ [+ Add color]                      │ ▭ Sunset    ▭ Peach     ▭ Candy     │
+│                                    │ ▭ Twilight  ▭ Ocean     ▭ Lagoon    │
+│ Style                              │ ▭ Northern  ▭ Ember     ▭ Lilac     │
+│ [ Linear | Radial | Conic ]        │ ▭ Gold      ▭ Rose gold ▭ Silver    │
+│ Angle ━━━●━━━━━━━━━ 90°            │ From your first color               │
+│ [ Smooth | Classic ]               │ ▭ Glow      ▭ Fresh     ▭ Vivid     │
+│                                    │ ▭ Pastel    ▭ Mist      ▭ Night     │
+│ CSS                                │                                     │
+│ background: linear-gradient(…);    │                                     │
+│ [            Copy CSS            ] │                                     │
 └────────────────────────────────────┴─────────────────────────────────────┘
 
 Phone: colours → ready-made → style → CSS, in one column.
@@ -191,7 +195,7 @@ Phone: colours → ready-made → style → CSS, in one column.
 
 - It opens with the colour from the other screens, and a second one that goes with it. The other screens go on with the first colour.
 - Two to five colours, always spread evenly. Each has the same field as on Contrast. A new one goes at the end. Remove shows from three colours, and Add color hides at five.
-- **Ready-made:** all start with the first colour, so using one leaves the others in place. Using one changes only the colours, not the style. For a neutral colour, Ocean, Berry and Meadow take the place of Soft, Bold and Trio. Near white Light is left out, and near black Deep.
+- **Ready-made:** twelve favorites that never change, three of them metals: Gold, Rose gold and Silver, and six made from the first colour. Those six all start with it, so using one leaves the others in place. Using any of them changes only the colours, not the style. A neutral colour goes on to blue.
 - Angle is hidden for Radial, and comes back with the same value.
 - The link leaves out what is as usual: linear, 90° and Smooth.
 - **Copy CSS** copies what is on screen. Smooth has a plain line first, for browsers that cannot mix in OKLab.
@@ -269,7 +273,7 @@ A floating glass panel: at the side on desktop, at the bottom on phone.
 | Color wheel and sliders | Hue, Saturation and Brightness are HSB. Where HEX rounds too much to tell, such as in black, the marker stays where it was. Temperature moves the colour toward orange (65°) or blue in OKLab, by 0.12 at the ends. |
 | CMYK | The plain formula: black is 1 minus the strongest RGB channel, and each ink is what is still missing. No ICC profile, so it is an estimate. |
 | Related colours | Turns on the same colour wheel: complementary 180°, split 150° and 210°, analogous ±30°, triadic 120° and 240°, square every 90°, tetradic 60°, 180° and 240°. Saturation and brightness stay as they are, so a vivid colour gets vivid partners: yellow gets blue, and `#3366CC` gets `#CC9933`. |
-| Gradients | Smooth mixes in OKLab, Classic in sRGB. Conic ends on its first colour, so that no hard line shows. Soft turns the hue by 30°, Bold by 180°, and Trio by 120° and 240°. Light and Deep go to the seventh tint and shade. Sunset goes on to a pink and an orange. |
+| Gradients | Smooth mixes in OKLab, Classic in sRGB. Conic ends on its first colour, so that no hard line shows. Ready-made ones move the hue a little at a time, because opposites pass through grey, and give each hue the lightness where it is clearest, because dark yellow looks like mud. Dark ones go toward violet. |
 | Monochromatic | 5 steps from light to dark in the same hue, with the main colour as one of them |
 | Inverse | 255 minus each RGB channel, always labelled separately from complementary. It also turns light into dark, so the two are only the same for colours in between, such as `#3366CC`. |
 | Greys | No hue rotation; show "No related hues for a neutral color" |
